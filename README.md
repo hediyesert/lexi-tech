@@ -27,6 +27,25 @@ Vize aşamasında model eğitimi yapılmadı. Bu proje hukuki danışmanlık sun
 | Split | 738 / 33 / 49 chunk | 3.568 / 216 / 216 örnek |
 | Kart | [DATASET_CARD.md](DATASET_CARD.md) | [INSTRUCTION_CARD.md](INSTRUCTION_CARD.md) |
 
+## Final dönemi
+
+Hedef: Qwen3-1.7B-Base üzerine CPT ile **Domain Base v1.0** (S2), ardından SFT ile **Domain Assistant v1.0** (S3)
+üretmek ve hazır modellerle (S0 base, S1 instruct) karşılaştırmak. Adım adım durum:
+[reports/final/FINAL_DURUM.md](reports/final/FINAL_DURUM.md).
+
+| | Yer |
+|---|---|
+| Değerlendirme seti | `eval/eval_v1.0.jsonl`, [EVAL_CARD.md](EVAL_CARD.md) |
+| Colab not defterleri (Adım 2–7, yükleme) | `notebooks/01_…` – `notebooks/06_…`, sürümler `requirements-train.txt` |
+| Ortak kod | `scripts/final_lib.py` |
+| Puanlama ve analiz | `scripts/22_build_scoring_sheet.py`, `scripts/23_analyze_results.py` |
+| Model Card taslakları | `model_cards/` |
+| Hugging Face modelleri | [yüklenecek, gizli] |
+| Sonuç tablosu | [puanlamadan sonra: reports/final/sonuc_tablolari.md] |
+
+Yerel sıra: `20_prepare_final_files.py` → `21_build_eval_set.py` → Colab 01–05 → `22_build_scoring_sheet.py` →
+grup puanlaması → `23_analyze_results.py`.
+
 ## Kurulum ve çalıştırma
 
 ```bash

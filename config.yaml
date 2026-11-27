@@ -56,3 +56,35 @@ split:
   validation: 0.05
   test: 0.05
   document_level: true
+
+# Final dönemi (Final Rehberi). Colab not defterleri ve scripts/2x_*.py bu bölümü okur.
+final:
+  base_model: "Qwen/Qwen3-1.7B-Base"        # S0
+  instruct_model: "Qwen/Qwen3-1.7B"         # S1
+  smoke_model: "Qwen/Qwen3-0.6B-Base"       # Hafta 1 küçük deneme
+  system_prompt: "Sen Türk mevzuatı konusunda stajyer avukatlara, hukuk öğrencilerine ve vatandaşlara Türkçe yardımcı olan bir asistansın."
+  generation:
+    do_sample: false
+    max_new_tokens: 512
+    enable_thinking: false
+  eval:
+    version: "1.0"
+    min_total: 150
+    max_total: 250
+    min_per_task: 15
+    min_manual: 50
+    max_from_test_per_task: 20
+    leakage_ngram_words: 8
+  perplexity:
+    block_tokens: 1024
+    max_docs: 300
+  general_text:
+    dataset: "wikimedia/wikipedia"
+    subset: "20231101.tr"
+    min_chars: 1000
+    test_articles: 300
+    replay_ratio: 0.10
+    shuffle_buffer: 10000
+  cpt:
+    max_domain_tokens: 20000000
+    validation_docs: 300

@@ -1,0 +1,69 @@
+{
+  "corpus": {
+    "train": {
+      "chunks": 738,
+      "documents": 10
+    },
+    "validation": {
+      "chunks": 33,
+      "documents": 1
+    },
+    "test": {
+      "chunks": 49,
+      "documents": 1
+    }
+  },
+  "instruction": {
+    "train": {
+      "examples": 3568,
+      "task_types": {
+        "kosul_unsur": 720,
+        "usul_sure": 720,
+        "tanim_aciklama": 577,
+        "madde_bulma": 315,
+        "hukuki_sonuc": 305,
+        "karsilastirma": 246,
+        "olay_uygulama": 184,
+        "bilgi_yetersizligi": 183,
+        "yaptirim": 174,
+        "neden_sonuc": 79,
+        "madde_aciklama": 35,
+        "alan_disi": 30
+      }
+    },
+    "validation": {
+      "examples": 216,
+      "task_types": {
+        "kosul_unsur": 40,
+        "tanim_aciklama": 38,
+        "usul_sure": 38,
+        "bilgi_yetersizligi": 23,
+        "madde_bulma": 18,
+        "karsilastirma": 17,
+        "hukuki_sonuc": 14,
+        "olay_uygulama": 11,
+        "alan_disi": 6,
+        "yaptirim": 5,
+        "neden_sonuc": 5,
+        "madde_aciklama": 1
+      }
+    },
+    "test": {
+      "examples": 216,
+      "task_types": {
+        "usul_sure": 40,
+        "tanim_aciklama": 35,
+        "kosul_unsur": 34,
+        "bilgi_yetersizligi": 23,
+        "madde_bulma": 18,
+        "hukuki_sonuc": 16,
+        "karsilastirma": 12,
+        "olay_uygulama": 12,
+        "yaptirim": 10,
+        "alan_disi": 6,
+        "neden_sonuc": 6,
+        "madde_aciklama": 4
+      }
+    }
+  }
+}

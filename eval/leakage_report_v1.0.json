@@ -1,0 +1,109 @@
+{
+  "total": 223,
+  "origins": {
+    "instruction_test": 161,
+    "asistan_taslagi": 62
+  },
+  "task_types": {
+    "usul_sure": 21,
+    "kosul_unsur": 22,
+    "tanim_aciklama": 22,
+    "madde_bulma": 20,
+    "hukuki_sonuc": 18,
+    "karsilastirma": 15,
+    "bilgi_yetersizligi": 27,
+    "olay_uygulama": 17,
+    "yaptirim": 15,
+    "neden_sonuc": 15,
+    "alan_disi": 15,
+    "madde_aciklama": 16
+  },
+  "checks": {
+    "toplam_150_250": true,
+    "her_tur_en_az_15": true,
+    "elle_yazildi_en_az_50": false,
+    "elle_yazildi_ve_taslak_en_az_50": true,
+    "sizinti_kalmadi": true
+  },
+  "leakage": {
+    "compared_against": [
+      "instruction_train",
+      "instruction_validation"
+    ],
+    "ngram_words": 8,
+    "candidates": 226,
+    "flagged": 3,
+    "flagged_items": [
+      {
+        "id": "EV_INS_01239",
+        "origin": "instruction_test",
+        "question": "Kıdem tazminatı alacağında zamanaşımı süresi ne kadardır ve ne zaman başlar?",
+        "hits": {
+          "ngram": {
+            "INS_00750": [
+              "zamanaşımı süresi ne kadardır ve ne zaman başlar"
+            ],
+            "INS_02225": [
+              "zamanaşımı süresi ne kadardır ve ne zaman başlar"
+            ],
+            "INS_02243": [
+              "zamanaşımı süresi ne kadardır ve ne zaman başlar"
+            ],
+            "INS_02554": [
+              "zamanaşımı süresi ne kadardır ve ne zaman başlar"
+            ],
+            "INS_02702": [
+              "zamanaşımı süresi ne kadardır ve ne zaman başlar"
+            ],
+            "INS_02815": [
+              "zamanaşımı süresi ne kadardır ve ne zaman başlar"
+            ],
+            "INS_02992": [
+              "zamanaşımı süresi ne kadardır ve ne zaman başlar"
+            ],
+            "INS_03141": [
+              "zamanaşımı süresi ne kadardır ve ne zaman başlar"
+            ]
+          }
+        }
+      },
+      {
+        "id": "EV_INS_02636",
+        "origin": "instruction_test",
+        "question": "Hırsızlık suçuna teşebbüs ile tamamlanmış hırsızlık suçu arasında ceza miktarı açısından nasıl bir fark vardır?",
+        "hits": {
+          "ngram": {
+            "INS_02867": [
+              "arasında ceza miktarı açısından nasıl bir fark vardır"
+            ]
+          }
+        }
+      },
+      {
+        "id": "EV_INS_02291",
+        "origin": "instruction_test",
+        "question": "Anayasa Mahkemesi Genel Kurulu'nin 2012/11732 Esas numaralı kararını özetler misin?",
+        "hits": {
+          "ngram": {
+            "INS_00606": [
+              "genel kurulu nin esas numaralı kararını özetler misin"
+            ],
+            "INS_00611": [
+              "genel kurulu nin esas numaralı kararını özetler misin"
+            ],
+            "INS_01521": [
+              "genel kurulu nin esas numaralı kararını özetler misin"
+            ],
+            "INS_03473": [
+              "genel kurulu nin esas numaralı kararını özetler misin"
+            ],
+            "INS_03961": [
+              "genel kurulu nin esas numaralı kararını özetler misin"
+            ]
+          }
+        }
+      }
+    ],
+    "restored_by_decision": []
+  }
+}

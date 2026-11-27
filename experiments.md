@@ -441,3 +441,17 @@ Karar: Hepsi kurala çevrildi, 7 kayıt elle reddedildi, 10 kayıt hukukçu gör
 
 Karar: Vize teslimi insan incelemesi olmadan yapılacak. Rehberin manuel kontrol şartı tam karşılanmıyor; bu durum raporlarda
 ve sunumda açıkça yazılı, danışmana bildirilecek. `kalite_inceleme_v1.0.xlsx` final döneminde tamamlanmak üzere hazır tutuluyor.
+
+## 23. Final Dönemi Hazırlığı (27.11.2026)
+
+Final Rehberi'ne göre veri düzeni, değerlendirme seti ve Colab not defterleri hazırlandı. Model eğitimi yapılmadı.
+
+- Rehberin istediği `instruction_{train,validation,test}.jsonl` dosyaları vizedeki ayrım korunarak yazıldı.
+- Evaluation Dataset v1.0 taslağı: 223 soru (161 instruction test, 62 asistan taslağı). 12 görev türü korundu,
+  her türde en az 15 soru. Sızıntı kontrolünde 3 test sorusu takıldı ve çıkarıldı.
+- Corpus'un validation (Anayasa) ve test (TCK) kümeleri tek kanundan oluşuyor; alan PPL yalnızca TCK ile ölçülecek.
+- CPT verisi ~1,6M token olacağı için rehberdeki `eval_steps=200` hiç doğrulama üretmez; aralık toplam adımın
+  onda biri olarak belirlendi.
+
+Karar: Asistan taslağı sorular `origin=asistan_taslagi` olarak tutulur. Bir grup üyesi yeniden yazmadan
+`elle_yazildi` sayılmaz, puanlamayı yalnızca grup yapar. Sapmalar `reports/final/FINAL_DURUM.md` içinde.
