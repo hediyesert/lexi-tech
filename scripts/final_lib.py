@@ -8,6 +8,7 @@ import csv
 import json
 import math
 import random
+import sys
 from collections import defaultdict
 from pathlib import Path
 
@@ -196,7 +197,7 @@ def generate_answers(model, tokenizer, eval_rows, out_path, system_prompt,
 def turkishmmlu_command(model_path, output_path, batch_size=4, limit=None):
     """Bütün sistemler için aynı ayar: 5-shot, fp16, batch <= 4."""
     return (
-        "lm_eval --model hf "
+        f"{sys.executable} -m lm_eval --model hf "
         f"--model_args pretrained={model_path},dtype=float16 "
         "--tasks turkishmmlu --num_fewshot 5 "
         f"--batch_size {batch_size} --output_path {output_path}"
