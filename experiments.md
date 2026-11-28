@@ -455,3 +455,18 @@ Final Rehberi'ne göre veri düzeni, değerlendirme seti ve Colab not defterleri
 
 Karar: Asistan taslağı sorular `origin=asistan_taslagi` olarak tutulur. Bir grup üyesi yeniden yazmadan
 `elle_yazildi` sayılmaz, puanlamayı yalnızca grup yapar. Sapmalar `reports/final/FINAL_DURUM.md` içinde.
+
+## 24. Yerel Kod Denemesi (28.11.2026)
+
+Not defterleri 01–05, 20 MB'lık rastgele ağırlıklı `trl-internal-testing/tiny-Qwen3ForCausalLM` ile CPU'da hücre
+hücre çalıştırıldı (`scripts/smoke_local.py`). Amaç kodun çalıştığını görmekti; sayılar anlamsızdır. Diskte ~5 GB
+yer olduğu için Qwen3-0.6B ile deneme Colab'a bırakıldı.
+
+- `lm_eval` PATH'te yoksa sınav sessizce atlanıyordu. Artık aktif Python'dan çağrılıyor, hata verirse hücre duruyor.
+- TRL 1.17 `assistant_masks` sütununu `labels` içine katıp siliyor; SFT maske kontrolü `labels` üzerinden yapıldı.
+  Kontrol, `<|im_end|>`'in loss'a girdiğini de doğruluyor.
+- Küçük denemede SFT 14 adım sürüyor; doğrulama aralığı denemede 5 adıma indirildi, asıl eğitimde 50 kalıyor.
+- Rehberin özet tablosunda S1 TurkishMMLU var; not defteri 01'e eklendi.
+- Puanlama tablosu, analiz ve bootstrap deneme cevaplarıyla uçtan uca çalıştı.
+
+Karar: Asıl eğitimden önce Colab'da Qwen3-0.6B ile küçük deneme ve checkpoint'ten devam denemesi yapılacak.

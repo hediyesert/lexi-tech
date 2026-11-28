@@ -1,0 +1,435 @@
+"""notebooks/*.ipynb dosyalarını üretir: python scripts/build_notebooks.py notebooks
+Not defterlerini elle değil bu dosyadan değiştirin.
+"""
+import json, sys
+from pathlib import Path
+OUT = Path(sys.argv[1])
+
+def nb(cells):
+    return {"cells": cells, "metadata": {"accelerator": "GPU", "colab": {"gpuType": "T4"},
+            "kernelspec": {"name": "python3", "display_name": "Python 3"}, "language_info": {"name": "python"}},
+            "nbformat": 4, "nbformat_minor": 5}
+def md(t): return {"cell_type": "markdown", "metadata": {}, "source": t.strip("\n").splitlines(True)}
+def code(t): return {"cell_type": "code", "metadata": {}, "execution_count": None, "outputs": [], "source": t.strip("\n").splitlines(True)}
+
+SETUP = [
+md("""
+## 0. Her oturumda önce bu hücreler
+Çalışma zamanı türü **T4 GPU** olmalı. Her ana adımdan önce *Çalışma zamanı → Oturumu yeniden başlat*.
+Depo özelse Colab *Secrets* bölümüne `GITHUB_TOKEN` ekleyin. Token'ları hiçbir hücrede yazdırmayın.
+"""),
+code("""
+from google.colab import drive, userdata
+drive.mount('/content/drive')
+
+import os, sys
+REPO = '/content/lexi-tech'
+if not os.path.exists(REPO):
+    try:
+        gh = userdata.get('GITHUB_TOKEN')
+        url = f'https://{gh}@github.com/hediyesert/lexi-tech.git'
+    except Exception:
+        url = 'https://github.com/hediyesert/lexi-tech.git'
+    os.system(f'git clone -q {url} {REPO}')
+else:
+    os.system(f'git -C {REPO} pull -q')
+!pip install -q -r {REPO}/requirements-train.txt
+sys.path.insert(0, f'{REPO}/scripts')
+"""),
+code("""
+# Ayar hücresi. Hafta 1 küçük denemesi için SMOKE = True.
+SMOKE = False
+
+import gc, json, math
+from pathlib import Path
+import torch
+from final_lib import *
+from common import read_jsonl, write_jsonl
+
+cfg = final_config()
+DRIVE = Path('/content/drive/MyDrive/bitirme')
+DATA = DRIVE / 'data/final'                      # vizeden gelen altı dosya
+ROOT = DRIVE / ('deneme' if SMOKE else '')        # deneme çıktıları asıl çıktılara karışmaz
+EVAL, MODELS = ROOT / 'eval', ROOT / 'models'
+CPT_DIR = ROOT / 'data/final' if SMOKE else DATA
+for p in (DATA, EVAL, MODELS, CPT_DIR):
+    p.mkdir(parents=True, exist_ok=True)
+
+# Drive'a yalnızca bitirme_drive_paketi.zip yüklendiyse altı dosyayı açar.
+PAKET = DRIVE / 'bitirme_drive_paketi.zip'
+if not (DATA / 'instruction_train.jsonl').exists() and PAKET.exists():
+    import zipfile
+    zipfile.ZipFile(PAKET).extractall(DATA)
+missing = [f for f in ('train', 'validation', 'test', 'instruction_train', 'instruction_validation',
+                       'instruction_test') if not (DATA / f'{f}.jsonl').exists()]
+assert not missing, f'Drive bitirme/data/final/ içinde eksik: {missing}'
+
+BASE = cfg['smoke_model'] if SMOKE else cfg['base_model']          # S0
+INSTRUCT = 'Qwen/Qwen3-0.6B' if SMOKE else cfg['instruct_model']   # S1
+SYSTEM_PROMPT = cfg['system_prompt']                               # dönem boyunca değişmez
+RESULTS = EVAL / 'sonuclar.json'
+N_DOCS, N_EXAMPLES, N_EVAL, MMLU_LIMIT = (50, 100, 10, 20) if SMOKE else (None, None, None, None)
+BLOCK = cfg['perplexity']['block_tokens']
+
+eval_rows = list(read_jsonl(f'{REPO}/eval/eval_v1.0.jsonl'))[:N_EVAL]
+print('S0:', BASE, '| S1:', INSTRUCT, '| çıktı:', ROOT, '| soru:', len(eval_rows))
+print('GPU:', torch.cuda.get_device_name(0))
+"""),
+code("""
+from transformers import AutoModelForCausalLM, AutoTokenizer
+
+def load(path):
+    tok = AutoTokenizer.from_pretrained(path)
+    model = AutoModelForCausalLM.from_pretrained(path, dtype=torch.float16, device_map='cuda')
+    return model, tok
+
+def ppl_texts():
+    domain = [r['text'] for r in read_jsonl(DATA / 'test.jsonl')][:cfg['perplexity']['max_docs']][:N_DOCS]
+    general = [r['text'] for r in read_jsonl(EVAL / 'genel_test.jsonl')][:N_DOCS]
+    return domain, general
+
+def run_turkishmmlu(model_path, name):
+    out = EVAL / f'turkishmmlu_{name}'
+    rc = os.system(turkishmmlu_command(model_path, out, batch_size=4, limit=MMLU_LIMIT))
+    assert rc == 0, f'lm_eval hata verdi (kod {rc}); çıktıyı okuyun'
+    score = turkishmmlu_score(latest_lm_eval_results(out))
+    update_results(RESULTS, **{f'{name}_turkishmmlu': round(score['score'], 2),
+                               f'{name}_turkishmmlu_dersler': score['subjects']})
+    return score
+"""),
+]
+
+def write(name, title, cells):
+    (OUT / name).write_text(json.dumps(nb([md(title)] + SETUP + cells), ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+
+# ---------------- 01: Adım 2
+write("01_hazir_modeller.ipynb", """
+# Adım 2 – Hazır modelleri ölçün (S0 ve S1)
+Eğitimden önce referans noktası: S0 için alan/genel perplexity ve TurkishMMLU, S1 için değerlendirme cevapları.
+Değerlendirme seti (`eval/eval_v1.0.jsonl`) bu adımdan önce donmuş olmalı.
+""", [
+md("### 2.1 Genel Türkçe test metni (300 Vikipedi makalesi, hiçbir eğitimde kullanılmaz)"),
+code("""
+gt = EVAL / 'genel_test.jsonl'
+if not gt.exists():
+    rows = sample_general_test(cfg, gt)
+print(sum(1 for _ in read_jsonl(gt)), 'makale')
+"""),
+md("### 2.2 S0 perplexity"),
+code("""
+model, tok = load(BASE)
+domain, general = ppl_texts()
+alan = perplexity(model, tok, domain, BLOCK)
+genel = perplexity(model, tok, general, BLOCK)
+update_results(RESULTS, S0_alan_ppl=round(alan['ppl'], 3), S0_genel_ppl=round(genel['ppl'], 3),
+               S0_ppl_ayrinti={'alan': alan, 'genel': genel})
+print(alan, genel)
+del model; free_gpu()
+"""),
+md("### 2.3 S0 TurkishMMLU (5-shot, batch 4)"),
+code("""
+print(run_turkishmmlu(BASE, 'S0'))
+"""),
+md("### 2.4 S1 cevapları\nÖnce şablonu gözle kontrol edin: sistem mesajı, soru, `<|im_start|>assistant` ve boş `<think></think>`."),
+code("""
+model, tok = load(INSTRUCT)
+print(build_prompt(tok, SYSTEM_PROMPT, eval_rows[0]['question']))
+"""),
+code("""
+n = generate_answers(model, tok, eval_rows, EVAL / 'cevaplar_S1.jsonl', SYSTEM_PROMPT, 'S1',
+                     max_new_tokens=cfg['generation']['max_new_tokens'])
+answers = list(read_jsonl(EVAL / 'cevaplar_S1.jsonl'))
+print(n, 'yeni cevap;', len(answers), '/', len(eval_rows), 'tamam')
+print('<|im_end|> ile duran:', sum(a['stopped_at_im_end'] for a in answers), '/', len(answers))
+for a in answers[:3]:
+    print('---', a['id'], '\\n', a['answer'][:600])
+"""),
+md("### 2.5 S1 TurkishMMLU\nRehberin sonuç tablosunda S1 satırı da TurkishMMLU içerir; S0 ile aynı ayarlar."),
+code("""
+del model; free_gpu()
+print(run_turkishmmlu(INSTRUCT, 'S1'))
+"""),
+md("**Bitti mi?** `sonuclar.json` içinde S0'ın üç sayısı ve S1'in TurkishMMLU puanı var; her soru için bir S1 cevabı var. Sonuçları `experiments.md`'ye yazın."),
+])
+
+# ---------------- 02: Adım 3-4
+write("02_cpt.ipynb", """
+# Adım 3–4 – CPT verisi ve CPT eğitimi
+%90 alan + %10 genel Türkçe (replay). S0 üzerine LoRA r=32. Çıktı: `models/cpt_adapter`.
+""", [
+md("### 3. CPT verisi"),
+code("""
+tok = AutoTokenizer.from_pretrained(BASE)
+summary_path = EVAL / 'cpt_veri_ozeti.json'
+if not (CPT_DIR / 'cpt_train.jsonl').exists():
+    summary = build_cpt_files(cfg, tok, DATA, CPT_DIR, EVAL / 'genel_test.jsonl', max_docs=N_DOCS)
+    summary_path.write_text(json.dumps(summary, ensure_ascii=False, indent=2))
+summary = json.loads(summary_path.read_text())
+print(json.dumps(summary, ensure_ascii=False, indent=2))
+"""),
+md("""
+### 4. CPT eğitimi
+Rehber ayarları aynen kullanılır. **Tek sapma:** rehberdeki `eval_steps=save_steps=200`, 20M token'lık bir corpus
+için yazılmış. Bizim corpus'umuz yaklaşık 1,6M token (~100 adım) olduğu için 200'de hiç doğrulama ve checkpoint
+olmaz. Aralık toplam adımın onda biri seçilir; bu sapma `experiments.md`'ye yazılmalı.
+"""),
+code("""
+from datasets import load_dataset
+from peft import LoraConfig
+from trl import SFTConfig, SFTTrainer
+
+train_ds = load_dataset('json', data_files=str(CPT_DIR / 'cpt_train.jsonl'), split='train').select_columns(['text'])
+val_ds = load_dataset('json', data_files=str(CPT_DIR / 'cpt_validation.jsonl'), split='train').select_columns(['text'])
+
+total_tokens = summary['domain_tokens'] + summary['general_tokens']
+est_steps = math.ceil(total_tokens / 1024 / 16)
+EVAL_STEPS = 200 if est_steps >= 2000 else max(5, est_steps // 10)
+print('tahmini adım:', est_steps, '| eval/save aralığı:', EVAL_STEPS)
+
+model = AutoModelForCausalLM.from_pretrained(BASE, dtype=torch.float16)
+args = SFTConfig(
+    output_dir=str(MODELS / 'cpt_run'),
+    dataset_text_field='text',
+    max_length=1024, packing=True, packing_strategy='wrapped',
+    per_device_train_batch_size=4, per_device_eval_batch_size=4, gradient_accumulation_steps=4,
+    num_train_epochs=1, learning_rate=1e-4, lr_scheduler_type='cosine', warmup_steps=0.03,
+    gradient_checkpointing=True, fp16=True, bf16=False,
+    eval_strategy='steps', eval_steps=EVAL_STEPS, save_strategy='steps', save_steps=EVAL_STEPS,
+    save_total_limit=2, logging_steps=5, report_to='tensorboard', seed=42,
+)
+lora = LoraConfig(r=32, lora_alpha=32, target_modules='all-linear', task_type='CAUSAL_LM')
+trainer = SFTTrainer(model=model, args=args, train_dataset=train_ds, eval_dataset=val_ds,
+                     processing_class=tok, peft_config=lora)
+trainer.model.print_trainable_parameters()   # birkaç on milyon olmalı; 0 ise LoRA bağlanmamış
+"""),
+code("""
+%load_ext tensorboard
+%tensorboard --logdir {MODELS}/cpt_run
+"""),
+code("""
+# Oturum koptuysa: ayar hücrelerini ve yukarıdaki hücreyi çalıştırıp RESUME = True yapın.
+RESUME = False
+import time; t0 = time.time()
+trainer.train(resume_from_checkpoint=RESUME)
+sure_dk = (time.time() - t0) / 60
+trainer.save_model(str(MODELS / 'cpt_adapter'))
+save_loss_curve(trainer.state.log_history, MODELS / 'cpt_loss.png', 'CPT loss (Qwen3-1.7B-Base, LoRA r=32)')
+last_eval = [h['eval_loss'] for h in trainer.state.log_history if 'eval_loss' in h]
+info = {'sure_dakika_bu_oturum': round(sure_dk, 1), 'adim': trainer.state.global_step,
+        'son_egitim_loss': [h['loss'] for h in trainer.state.log_history if 'loss' in h][-1],
+        'son_dogrulama_loss': last_eval[-1] if last_eval else None, 'eval_steps': EVAL_STEPS, **summary}
+(EVAL / 'cpt_egitim_ozeti.json').write_text(json.dumps(info, ensure_ascii=False, indent=2))
+print(info)
+"""),
+md("**Bitti mi?** `models/cpt_adapter` kayıtlı, `models/cpt_loss.png` saklandı. Eğriyi rehberin 9. bölümündeki şekillerle karşılaştırın, süreyi/token sayılarını/son loss'ları `experiments.md`'ye yazın."),
+])
+
+# ---------------- 03: Adım 5
+write("03_domain_base.ipynb", """
+# Adım 5 – Domain Base v1.0 (S2): merge ve ölçüm
+S0 + `cpt_adapter` → `models/domain_base_v1.0`. Perplexity ve TurkishMMLU, S0 ile aynı metin ve ayarlarla ölçülür.
+""", [
+code("""
+from peft import PeftModel
+S2_PATH = MODELS / 'domain_base_v1.0'
+if not S2_PATH.exists():
+    tok = AutoTokenizer.from_pretrained(BASE)
+    base = AutoModelForCausalLM.from_pretrained(BASE, dtype=torch.float16)
+    merged = PeftModel.from_pretrained(base, str(MODELS / 'cpt_adapter')).merge_and_unload()
+    merged.save_pretrained(S2_PATH); tok.save_pretrained(S2_PATH)
+    del base, merged; free_gpu()
+print(sorted(p.name for p in S2_PATH.iterdir()))
+"""),
+code("""
+model, tok = load(str(S2_PATH))
+domain, general = ppl_texts()
+alan = perplexity(model, tok, domain, BLOCK)
+genel = perplexity(model, tok, general, BLOCK)
+update_results(RESULTS, S2_alan_ppl=round(alan['ppl'], 3), S2_genel_ppl=round(genel['ppl'], 3),
+               S2_ppl_ayrinti={'alan': alan, 'genel': genel})
+r = json.loads(RESULTS.read_text())
+print('alan PPL  S0 → S2:', r.get('S0_alan_ppl'), '→', r['S2_alan_ppl'])
+print('genel PPL S0 → S2:', r.get('S0_genel_ppl'), '→', r['S2_genel_ppl'])
+"""),
+md("### Cümle tamamlama (sunum için örnek; kanıt perplexity'dir)"),
+code("""
+PROMPTS = [
+    'İşveren, iş sözleşmesini bildirim süresine uymadan feshederse',
+    'Kira bedelinin belirlenmesinde beş yıllık süre dolduktan sonra',
+    'Ödeme emrine itiraz etmek isteyen borçlu',
+    'Gözaltına alınan kişi, yakalama anından itibaren',
+    'Tüketici, malın ayıplı olduğunu fark ettiğinde',
+]
+def complete(model, tok):
+    out = []
+    for p in PROMPTS:
+        x = tok(p, return_tensors='pt').to(model.device)
+        y = model.generate(**x, do_sample=False, max_new_tokens=60)
+        out.append(tok.decode(y[0, x['input_ids'].shape[1]:], skip_special_tokens=True))
+    return out
+s2 = complete(model, tok); del model; free_gpu()
+model, tok = load(BASE); s0 = complete(model, tok); del model; free_gpu()
+rows = [{'girdi': p, 'S0': a, 'S2': b} for p, a, b in zip(PROMPTS, s0, s2)]
+write_jsonl(EVAL / 'cumle_tamamlama.jsonl', rows)
+for r in rows: print(f"\\n> {r['girdi']}\\nS0: {r['S0']}\\nS2: {r['S2']}")
+"""),
+code("""
+print(run_turkishmmlu(str(S2_PATH), 'S2'))
+"""),
+md("**Bitti mi?** `models/domain_base_v1.0` hazır, `sonuclar.json`'da S2'nin üç sayısı var. Alan PPL düşmediyse önce loss eğrisine, sonra merge edilmiş modeli ölçtüğünüze bakın."),
+])
+
+# ---------------- 04: Adım 6
+write("04_sft.ipynb", """
+# Adım 6 – SFT eğitimi
+Başlangıç: `models/domain_base_v1.0` (S2). Veri: instruction train/validation, sistem + kullanıcı + asistan mesajları.
+""", [
+code("""
+from datasets import Dataset
+S2_PATH = str(MODELS / 'domain_base_v1.0')
+
+def to_messages(r):
+    return {'messages': [{'role': 'system', 'content': SYSTEM_PROMPT},
+                         {'role': 'user', 'content': r['instruction']},
+                         {'role': 'assistant', 'content': r['response']}]}
+
+train_rows = list(read_jsonl(DATA / 'instruction_train.jsonl'))[:N_EXAMPLES]
+val_rows = list(read_jsonl(DATA / 'instruction_validation.jsonl'))[:N_EXAMPLES]
+train_ds = Dataset.from_list([to_messages(r) for r in train_rows])
+val_ds = Dataset.from_list([to_messages(r) for r in val_rows])
+print(len(train_ds), len(val_ds))
+"""),
+md("### Chat template kontrolü\nSıra: sistem, soru, `<|im_start|>assistant`, boş `<think></think>`, cevap, `<|im_end|>`."),
+code("""
+tok = AutoTokenizer.from_pretrained(S2_PATH)
+print(tok.apply_chat_template(train_ds[0]['messages'], tokenize=False))
+"""),
+code("""
+from peft import LoraConfig
+from trl import SFTConfig, SFTTrainer
+
+SFT_EVAL_STEPS = 5 if SMOKE else 50   # küçük denemede 100 örnek ~14 adım eder
+model = AutoModelForCausalLM.from_pretrained(S2_PATH, dtype=torch.float16)
+args = SFTConfig(
+    output_dir=str(MODELS / 'sft_run'),
+    assistant_only_loss=True, eos_token='<|im_end|>', packing=False,
+    max_length=1024, per_device_train_batch_size=4, per_device_eval_batch_size=4,
+    gradient_accumulation_steps=4, num_train_epochs=2, learning_rate=1e-4,
+    lr_scheduler_type='cosine', warmup_steps=0.03, gradient_checkpointing=True,
+    fp16=True, bf16=False,
+    eval_strategy='steps', eval_steps=SFT_EVAL_STEPS, save_strategy='steps', save_steps=SFT_EVAL_STEPS, save_total_limit=3,
+    load_best_model_at_end=True, metric_for_best_model='eval_loss', greater_is_better=False,
+    logging_steps=10, report_to='tensorboard', seed=42,
+)
+lora = LoraConfig(r=16, lora_alpha=32, target_modules='all-linear', task_type='CAUSAL_LM')
+trainer = SFTTrainer(model=model, args=args, train_dataset=train_ds, eval_dataset=val_ds,
+                     processing_class=tok, peft_config=lora)
+trainer.model.print_trainable_parameters()
+
+# Yalnızca cevaplardan öğrenme gerçekten açık mı? (Şekil 4: bütün token'lar maskelenmişse loss düşmez)
+# TRL assistant_masks'i labels'a katar: loss dışındaki token'lar -100 olur.
+ex = trainer.train_dataset[0]
+learned = [t for t, l in zip(ex['input_ids'], ex['labels']) if l != -100]
+print('cevap token:', len(learned), '/', len(ex['input_ids']))
+assert 0 < len(learned) < len(ex['input_ids'])
+print(repr(tok.decode(learned)))   # yalnızca cevap görünmeli
+assert tok.decode(learned).rstrip().endswith('<|im_end|>'), 'Model durmayı öğrenemez: <|im_end|> loss dışında'
+"""),
+code("""
+%load_ext tensorboard
+%tensorboard --logdir {MODELS}/sft_run
+"""),
+code("""
+RESUME = False
+import time; t0 = time.time()
+trainer.train(resume_from_checkpoint=RESUME)
+trainer.save_model(str(MODELS / 'sft_adapter'))
+save_loss_curve(trainer.state.log_history, MODELS / 'sft_loss.png', 'SFT loss (Domain Base v1.0, LoRA r=16)')
+info = {'sure_dakika_bu_oturum': round((time.time() - t0) / 60, 1), 'adim': trainer.state.global_step,
+        'secilen_checkpoint': trainer.state.best_model_checkpoint, 'en_iyi_dogrulama_loss': trainer.state.best_metric,
+        'ornek_train': len(train_ds), 'ornek_validation': len(val_ds)}
+(EVAL / 'sft_egitim_ozeti.json').write_text(json.dumps(info, ensure_ascii=False, indent=2))
+print(info)
+"""),
+md("**Bitti mi?** `models/sft_adapter` hazır, `models/sft_loss.png` saklandı, seçilen checkpoint `experiments.md`'ye yazıldı."),
+])
+
+# ---------------- 05: Adım 7
+write("05_domain_assistant.ipynb", """
+# Adım 7 – Domain Assistant v1.0 (S3)
+`domain_base_v1.0` + `sft_adapter` → `models/domain_assistant_v1.0`. Cevaplar S1 ile **aynı** ayarlarla üretilir.
+Son bölüm final sunumundaki canlı gösterim içindir.
+""", [
+code("""
+from peft import PeftModel
+S2_PATH, S3_PATH = MODELS / 'domain_base_v1.0', MODELS / 'domain_assistant_v1.0'
+if not S3_PATH.exists():
+    tok = AutoTokenizer.from_pretrained(S2_PATH)
+    base = AutoModelForCausalLM.from_pretrained(S2_PATH, dtype=torch.float16)
+    merged = PeftModel.from_pretrained(base, str(MODELS / 'sft_adapter')).merge_and_unload()
+    im_end = tok.convert_tokens_to_ids('<|im_end|>')
+    merged.generation_config.eos_token_id = im_end
+    merged.save_pretrained(S3_PATH); tok.save_pretrained(S3_PATH)
+    del base, merged; free_gpu()
+model, tok = load(str(S3_PATH))
+print('eos:', model.generation_config.eos_token_id, tok.convert_ids_to_tokens(model.generation_config.eos_token_id))
+"""),
+md("### Duman testi (3–5 soru)"),
+code("""
+smoke_path = EVAL / 'duman_testi_S3.jsonl'
+smoke_path.unlink(missing_ok=True)
+generate_answers(model, tok, eval_rows[:5], smoke_path, SYSTEM_PROMPT, 'S3')
+for a in read_jsonl(smoke_path):
+    print('---', a['id'], 'durdu:', a['stopped_at_im_end'], '\\n', a['answer'][:600])
+"""),
+md("### Bütün değerlendirme soruları"),
+code("""
+n = generate_answers(model, tok, eval_rows, EVAL / 'cevaplar_S3.jsonl', SYSTEM_PROMPT, 'S3',
+                     max_new_tokens=cfg['generation']['max_new_tokens'])
+answers = list(read_jsonl(EVAL / 'cevaplar_S3.jsonl'))
+print(n, 'yeni;', len(answers), '/', len(eval_rows), '| <|im_end|> ile duran:', sum(a['stopped_at_im_end'] for a in answers))
+"""),
+code("""
+del model; free_gpu()
+print(run_turkishmmlu(str(S3_PATH), 'S3'))
+"""),
+md("### Canlı gösterim (sunum)"),
+code("""
+model, tok = load(str(S3_PATH))
+def sor(soru, max_new_tokens=512):
+    x = tok(build_prompt(tok, SYSTEM_PROMPT, soru), return_tensors='pt', add_special_tokens=False).to(model.device)
+    y = model.generate(**x, do_sample=False, max_new_tokens=max_new_tokens,
+                       eos_token_id=tok.convert_tokens_to_ids('<|im_end|>'))
+    return tok.decode(y[0, x['input_ids'].shape[1]:], skip_special_tokens=True).strip()
+
+print(sor(eval_rows[0]['question']))
+"""),
+code("""
+print(sor('Kiracıyım, ev sahibi depozitomu geri vermiyor. Ne yapabilirim?'))
+"""),
+md("**Bitti mi?** `models/domain_assistant_v1.0` hazır, `cevaplar_S3.jsonl` her soru için bir cevap içeriyor, `sonuclar.json`'da `S3_turkishmmlu` var. Ardından `eval/` dosyalarını depoya kopyalayıp `scripts/22_build_scoring_sheet.py` çalıştırın."),
+])
+
+# ---------------- 06: Hafta 7 yükleme
+write("06_hf_yukleme.ipynb", """
+# Hafta 7 – Hugging Face'e yükleme
+Depolar **gizli** açılır. Kullanım hakları (`rights_status=pending_review`) netleşmeden herkese açık yapılmaz.
+Colab *Secrets* bölümüne `HF_TOKEN` (write yetkili) ekleyin; token'ı yazdırmayın ve GitHub'a koymayın.
+""", [
+code("""
+from huggingface_hub import HfApi
+api = HfApi(token=userdata.get('HF_TOKEN'))
+HF_OWNER = 'KULLANICI_VEYA_ORGANIZASYON'   # doldurun
+UPLOADS = {
+    f'{HF_OWNER}/lexitech-tr-domain-base-v1.0': (MODELS / 'domain_base_v1.0', f'{REPO}/model_cards/DOMAIN_BASE_CARD.md'),
+    f'{HF_OWNER}/lexitech-tr-domain-assistant-v1.0': (MODELS / 'domain_assistant_v1.0', f'{REPO}/model_cards/DOMAIN_ASSISTANT_CARD.md'),
+}
+for repo_id, (folder, card) in UPLOADS.items():
+    api.create_repo(repo_id, private=True, exist_ok=True)
+    api.upload_folder(repo_id=repo_id, folder_path=str(folder))
+    api.upload_file(repo_id=repo_id, path_or_fileobj=card, path_in_repo='README.md')
+    print('yüklendi (gizli):', repo_id)
+"""),
+md("Danışmana erişim: Hugging Face'te depo → *Settings* üzerinden ya da organizasyona üye olarak ekleyin."),
+])
+print("ok")

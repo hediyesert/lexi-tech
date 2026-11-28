@@ -7,9 +7,10 @@ asistan bu adımları doldurmaz.
 |---|---|---|---|
 | Hazırlık: altı veri dosyası | `scripts/20_prepare_final_files.py` → `data/final/instruction_{train,validation,test}.jsonl` | Hazır | – |
 | Hazırlık: Drive, HF hesabı, token | Drive'da `bitirme/data/final/` içine altı dosyanın kopyası | Bekliyor | Grup |
-| Hazırlık: küçük deneme (0.6B, 50 doküman, 100 örnek) | Not defterlerinde `SMOKE = True` | Bekliyor | Grup (Colab) |
+| Hazırlık: yerel kod denemesi (20 MB test modeli, CPU) | `scripts/smoke_local.py` | 01–05 hatasız; 2 hata bulundu ve düzeltildi | – |
+| Hazırlık: küçük deneme (0.6B, 50 doküman, 100 örnek) | Not defterlerinde `SMOKE = True` | Bekliyor (Colab oturumu) | Grup + asistan |
 | Adım 1: değerlendirme seti | `scripts/21_build_eval_set.py`, `eval/eval_v1.0.jsonl`, `EVAL_CARD.md` | 223 soru, sızıntı temiz | – |
-| Adım 1: elle yazılmış ≥50 soru | `eval/manual_questions_v1.0.jsonl` (62 asistan taslağı) | Yeniden yazım bekliyor | Grup |
+| Adım 1: elle yazılmış ≥50 soru | `eval/elle_soru_yazim_v1.0.csv` → `scripts/qc_manual_questions.py import` | Yeniden yazım bekliyor | Grup |
 | Adım 2: S0 PPL, TurkishMMLU, S1 cevapları | `notebooks/01_hazir_modeller.ipynb` | Bekliyor | Grup (Colab) |
 | Adım 3–4: CPT verisi ve eğitimi | `notebooks/02_cpt.ipynb` | Bekliyor | Grup (Colab) |
 | Adım 5: Domain Base, S2 ölçümü | `notebooks/03_domain_base.ipynb` | Bekliyor | Grup (Colab) |
