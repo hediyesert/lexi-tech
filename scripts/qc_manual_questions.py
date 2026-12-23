@@ -4,6 +4,13 @@
       eval/elle_soru_yazim_v1.0.csv yazar (Google Sheets'e yüklenir).
   python scripts/qc_manual_questions.py import [dolu.csv]
       Doldurulan tabloyu eval/manual_questions_v1.0.jsonl dosyasına geri yazar.
+  python scripts/qc_manual_questions.py import-own
+      eval/kendi_sorularim_v1.0.csv (projeyi yapan kişinin kendi yazdığı sorular)
+      eval/manual_questions_v1.0.jsonl dosyasına `elle_yazildi` olarak yazılır.
+      Asistan taslakları eval/asistan_taslaklari_v1.0.jsonl dosyasına taşınır ve
+      sete girmez. Soru metni olduğu gibi alınır; referans cevabı asistan taslak
+      olarak yazar, satır ancak `referans_onay=onaylandi` ise (projeyi yapan kişi
+      okuyup onayladıysa) alınır.
 
 Bir satır yalnızca şu durumda `elle_yazildi` olur: `yeni_soru` dolu ve taslaktan
 farklı, `yazan` projeyi yapan kişi (asistan değil). `yeni_referans` boşsa taslak referans kullanılır
@@ -17,6 +24,9 @@ import sys
 from common import path_of, read_jsonl, write_jsonl
 
 MANUAL = path_of("eval/manual_questions_v1.0.jsonl")
+OWN = path_of("eval/kendi_sorularim_v1.0.csv")
+DRAFTS = path_of("eval/asistan_taslaklari_v1.0.jsonl")
+OWNER = "proje_sahibi"
 SHEET = path_of("eval/elle_soru_yazim_v1.0.csv")
 COLUMNS = ["id", "task_type", "subtype", "kaynak_maddeler", "taslak_soru", "taslak_referans",
            "yeni_soru", "yeni_referans", "yazan", "not"]
@@ -87,9 +97,49 @@ def import_(path):
     return 0
 
 
+def import_own():
+    from collections import Counter
+    import importlib.util
+    spec = importlib.util.spec_from_file_location("build", path_of("scripts/21_build_eval_set.py"))
+    build = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(build)
+    TASK_TYPES = build.TASK_TYPES
+    with OWN.open(encoding="utf-8-sig", newline="") as f:
+        sheet = list(csv.DictReader(f))
+    out, problems = [], []
+    for s in sheet:
+        no = s["no"].strip()
+        if s["task_type"] not in TASK_TYPES:
+            problems.append(f"{no}: task_type '{s['task_type']}' geçersiz")
+        if s["referans_onay"].strip() != "onaylandi":
+            problems.append(f"{no}: referans onaylanmadı")
+        if not (s["soru"].strip() and s["referans_taslagi"].strip()):
+            problems.append(f"{no}: soru veya referans boş")
+        out.append({
+            "id": f"K{int(no):03d}", "task_type": s["task_type"], "subtype": None,
+            "origin": "elle_yazildi", "question": s["soru"], "reference_answer": s["referans_taslagi"].strip(),
+            "source_articles": [], "written_by": OWNER, "reviewed_by": OWNER,
+            "author_label": s["yazarin_turu"], "reference_drafted_by": "asistan",
+            "reference_approved_by": OWNER, "reference_basis": s["dayanak"],
+            "reference_source": s["referans_kaynagi"], "review_note": s["not"],
+        })
+    if problems:
+        print("\n".join(problems))
+        return 1
+    drafts = [r for r in read_jsonl(MANUAL) if r["origin"] == "asistan_taslagi"]
+    if drafts:
+        write_jsonl(DRAFTS, drafts)
+    write_jsonl(MANUAL, out)
+    print(f"{len(out)} soru elle_yazildi olarak yazıldı: {dict(Counter(r['task_type'] for r in out))}")
+    print(f"Asistan taslakları ({len(drafts)}) setin dışında: {DRAFTS.name}")
+    return 0
+
+
 if __name__ == "__main__":
     if sys.argv[1:2] == ["export"]:
         export()
+    elif sys.argv[1:2] == ["import-own"]:
+        sys.exit(import_own())
     elif sys.argv[1:2] == ["import"]:
         sys.exit(import_(sys.argv[2] if len(sys.argv) > 2 else SHEET))
     else:

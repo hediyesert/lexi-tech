@@ -5,7 +5,7 @@ bitince doldurulur; değerler uydurulmaz. Son güncelleme: 23.12.2026.
 
 | # | Soru | Cevabın kaynağı | Durum |
 |---|---|---|---|
-| 1 | Değerlendirme setimiz kaç sorudan oluşuyor, kaçı elle yazıldı, eğitim verisiyle örtüşmediğini nasıl kontrol ettik? | `EVAL_CARD.md`, `eval/leakage_report_v1.0.json` | 223 soru; sızıntı kontrolü (birebir + 8 kelime) yapıldı, 3 soru çıkarıldı. **Elle yazılan 0 / ≥50**: 62 taslak sizin yeniden yazmanızı bekliyor (`eval/elle_soru_yazim_v1.0.csv`). |
+| 1 | Değerlendirme setimiz kaç sorudan oluşuyor, kaçı elle yazıldı, eğitim verisiyle örtüşmediğini nasıl kontrol ettik? | `EVAL_CARD.md`, `eval/leakage_report_v1.0.json` | **Cevaplanabilir.** 229 soru: 161 test kümesinden, 68'i sizin elle yazdığınız (≥50). Sızıntı kontrolü (birebir + 8 kelime) yapıldı; 3 test sorusu çıkarıldı, elle sorulardan hiçbiri takılmadı. |
 | 2 | Eğitimden önce S0 ve S1'in sonuçları neydi? | `eval/sonuclar.json` (S0_alan_ppl, S0_genel_ppl, S0_turkishmmlu, S1_turkishmmlu), `eval/cevaplar_S1.jsonl` | Bekliyor: not defteri 01 (Colab) |
 | 3 | CPT'de kaç token alan, kaç token genel veri kullandık? Eğitim ne kadar sürdü? | `eval/cpt_veri_ozeti.json`, `eval/cpt_egitim_ozeti.json`, `experiments.md` | Bekliyor: not defteri 02. Beklenen: ~1,44M alan + ~0,16M genel (%10) |
 | 4 | CPT ve SFT loss eğrilerimiz neye benziyor? Ezberleme veya öğrenmeme var mı? | `models/cpt_loss.png`, `models/sft_loss.png` (depoya `reports/final/` altına kopyalanır) | Bekliyor: not defteri 02 ve 04 |

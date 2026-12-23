@@ -9,8 +9,8 @@ asistan bu adımları doldurmaz.
 | Hazırlık: Drive, HF hesabı, token | Drive'da `bitirme/data/final/` içine altı dosyanın kopyası | Bekliyor | Siz |
 | Hazırlık: yerel kod denemesi (20 MB test modeli, CPU) | `scripts/smoke_local.py` | 01–05 hatasız; 2 hata bulundu ve düzeltildi | – |
 | Hazırlık: küçük deneme (0.6B, 50 doküman, 100 örnek) | Not defterlerinde `SMOKE = True` | Bekliyor (Colab oturumu) | Siz + asistan |
-| Adım 1: değerlendirme seti | `scripts/21_build_eval_set.py`, `eval/eval_v1.0.jsonl`, `EVAL_CARD.md` | 223 soru, sızıntı temiz | – |
-| Adım 1: elle yazılmış ≥50 soru | `eval/elle_soru_yazim_v1.0.csv` → `scripts/qc_manual_questions.py import` | Yeniden yazım bekliyor | Siz |
+| Adım 1: değerlendirme seti | `scripts/21_build_eval_set.py`, `eval/eval_v1.0.jsonl`, `EVAL_CARD.md` | 229 soru (161 test + 68 elle), sızıntı temiz, kesinleşti | – |
+| Adım 1: elle yazılmış ≥50 soru | `eval/kendi_sorularim_v1.0.csv` → `scripts/qc_manual_questions.py import-own` | Tamam: 68 soru sizin, referanslar onaylı | – |
 | Adım 2: S0 PPL, TurkishMMLU, S1 cevapları | `notebooks/01_hazir_modeller.ipynb` | Bekliyor | Siz (Colab) |
 | Adım 3–4: CPT verisi ve eğitimi | `notebooks/02_cpt.ipynb` | Bekliyor | Siz (Colab) |
 | Adım 5: Domain Base, S2 ölçümü | `notebooks/03_domain_base.ipynb` | Bekliyor | Siz (Colab) |
@@ -31,7 +31,7 @@ asistan bu adımları doldurmaz.
 | CPT `eval_steps`/`save_steps` | 200 | toplam adımın onda biri (yaklaşık 10) | Corpus yaklaşık 1,44M alan token'ı; %10 replay ile ~100 adım. 200'de hiç doğrulama olmaz. |
 | Alan PPL metni | test kümesinin ilk 300 dokümanı | 49 chunk (tamamı) | Corpus test kümesi tek kanundur (TCK, 49 chunk). |
 | CPT doğrulama | 300 doküman | 33 chunk (tamamı) | Corpus validation kümesi tek kanundur (Anayasa). |
-| Değerlendirme kökeni | `instruction_test`, `elle_yazildi` | ek olarak `asistan_taslagi` | Asistanın yazdığı sorular, siz yeniden yazana kadar elle yazılmış sayılmaz. |
+| Değerlendirme kökeni | `instruction_test`, `elle_yazildi` | ek olarak `asistan_taslagi` | Asistanın yazdığı 62 soru sete girmedi; elle yazılmış 68 sorunun hepsi sizin. |
 
 Alan PPL'nin tek kanunla (TCK) ölçülmesi sonuçların TCK'ya özgü olabileceği anlamına gelir; raporda yazılmalı.
 

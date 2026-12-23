@@ -6,6 +6,8 @@ Kaynaklar:
   - eval/manual_questions_v1.0.jsonl: elle yazılan sorular. `origin`
     `elle_yazildi` (projeyi yapan kişi yazdı veya yeniden yazdı) ya da
     `asistan_taslagi` (asistan taslağı, insan incelemesi bekliyor) olur.
+    v1.0'da bu dosya projeyi yapan kişinin kendi 68 sorusunu içerir
+    (`qc_manual_questions.py import-own`); asistan taslakları setin dışındadır.
 
 Sızıntı kontrolü (rehber Adım 1): her değerlendirme sorusu instruction
 train ve validation sorularıyla karşılaştırılır.
@@ -142,6 +144,8 @@ def main():
             "subtype": m.get("subtype"),
             "written_by": m["written_by"],
             "reviewed_by": m["reviewed_by"],
+            **{k: m[k] for k in ("reference_drafted_by", "reference_approved_by",
+                                  "reference_basis", "reference_source") if k in m},
         })
 
     decisions = load_decisions(eval_dir / f"leakage_decisions_v{ecfg['version']}.csv")
@@ -162,8 +166,7 @@ def main():
         "toplam_150_250": ecfg["min_total"] <= len(kept) <= ecfg["max_total"],
         "her_tur_en_az_15": all(counts[t] >= ecfg["min_per_task"] for t in TASK_TYPES),
         "elle_yazildi_en_az_50": origins["elle_yazildi"] >= ecfg["min_manual"],
-        "elle_yazildi_ve_taslak_en_az_50":
-            origins["elle_yazildi"] + origins["asistan_taslagi"] >= ecfg["min_manual"],
+        "asistan_taslagi_yok": origins["asistan_taslagi"] == 0,
         "sizinti_kalmadi": True,
     }
     write_jsonl(eval_dir / f"eval_v{ecfg['version']}.jsonl", kept)

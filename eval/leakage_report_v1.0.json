@@ -1,28 +1,28 @@
 {
-  "total": 223,
+  "total": 229,
   "origins": {
     "instruction_test": 161,
-    "asistan_taslagi": 62
+    "elle_yazildi": 68
   },
   "task_types": {
-    "usul_sure": 21,
-    "kosul_unsur": 22,
-    "tanim_aciklama": 22,
-    "madde_bulma": 20,
-    "hukuki_sonuc": 18,
-    "karsilastirma": 15,
-    "bilgi_yetersizligi": 27,
+    "usul_sure": 28,
+    "kosul_unsur": 23,
+    "tanim_aciklama": 20,
+    "madde_bulma": 18,
+    "hukuki_sonuc": 28,
+    "karsilastirma": 16,
+    "bilgi_yetersizligi": 19,
     "olay_uygulama": 17,
     "yaptirim": 15,
     "neden_sonuc": 15,
     "alan_disi": 15,
-    "madde_aciklama": 16
+    "madde_aciklama": 15
   },
   "checks": {
     "toplam_150_250": true,
     "her_tur_en_az_15": true,
-    "elle_yazildi_en_az_50": false,
-    "elle_yazildi_ve_taslak_en_az_50": true,
+    "elle_yazildi_en_az_50": true,
+    "asistan_taslagi_yok": true,
     "sizinti_kalmadi": true
   },
   "leakage": {
@@ -31,7 +31,7 @@
       "instruction_validation"
     ],
     "ngram_words": 8,
-    "candidates": 226,
+    "candidates": 232,
     "flagged": 3,
     "flagged_items": [
       {

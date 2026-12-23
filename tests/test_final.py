@@ -48,6 +48,16 @@ def test_eval_questions_not_in_training(eval_rows):
     assert not leaked
 
 
+def test_eval_manual_part_is_owner_written(eval_rows):
+    origins = Counter(r["origin"] for r in eval_rows)
+    assert origins["asistan_taslagi"] == 0
+    assert origins["elle_yazildi"] >= 50
+    for r in eval_rows:
+        if r["origin"] == "elle_yazildi":
+            assert r["written_by"] not in (None, "", "asistan"), r["id"]
+            assert r.get("reference_approved_by") not in (None, "", "asistan"), r["id"]
+
+
 def test_manual_origin_is_honest():
     manual = ROOT / "eval/manual_questions_v1.0.jsonl"
     if not manual.exists():
