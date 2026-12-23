@@ -11,7 +11,7 @@ tags: [legal, turkish, lexitech-tr]
 
 ## Özet
 
-LexiTech TR Domain Base v1.0 (Qwen3-1.7B-Base türevi) modelinden türetildi. SFT (LoRA r=16, alpha=32, all-linear, assistant_only_loss, 2 epoch, en iyi checkpoint), merge edildi.
+LexiTech TR Domain Base v1.0 (Qwen3-1.7B-Base türevi) modelinden türetildi. SFT (LoRA r=16, alpha=32, all-linear, ayrıca yalnızca `<|im_end|>` gömme satırı eğitildi (`trainable_token_indices`), assistant_only_loss, 2 epoch, en iyi checkpoint), merge edildi.
 
 ## Kullanım amacı
 

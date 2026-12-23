@@ -14,8 +14,9 @@ asistan bu adımları doldurmaz.
 | Adım 2: S0 PPL, TurkishMMLU, S1 cevapları | `notebooks/01_hazir_modeller.ipynb` | Bekliyor | Grup (Colab) |
 | Adım 3–4: CPT verisi ve eğitimi | `notebooks/02_cpt.ipynb` | Bekliyor | Grup (Colab) |
 | Adım 5: Domain Base, S2 ölçümü | `notebooks/03_domain_base.ipynb` | Bekliyor | Grup (Colab) |
-| Adım 6: SFT | `notebooks/04_sft.ipynb` | Bekliyor | Grup (Colab) |
-| Adım 7: Domain Assistant, S3 cevapları | `notebooks/05_domain_assistant.ipynb` | Bekliyor | Grup (Colab) |
+| Adım 6: SFT (+ `<|im_end|>` satırı, rehberin 23.12 sürümü) | `notebooks/04_sft.ipynb` | Bekliyor | Grup (Colab) |
+| Adım 7: Domain Assistant, merge kontrolü, durma sayımı, S3 cevapları | `notebooks/05_domain_assistant.ipynb` | Bekliyor | Grup (Colab) |
+| Teslim öncesi 14 soru | `reports/final/TESLIM_KONTROL.md` | Soru başına durum | – |
 | Adım 8: kör puanlama tablosu | `scripts/22_build_scoring_sheet.py` | Hazır, cevap bekliyor | – |
 | Adım 8: kalibrasyon ve puanlama | `eval/puanlama_dolu.csv` | Bekliyor | Grup |
 | Adım 9: tablolar, bootstrap | `scripts/23_analyze_results.py` → `reports/final/sonuc_tablolari.md` | Hazır, puan bekliyor | – |

@@ -321,10 +321,21 @@ args = SFTConfig(
     load_best_model_at_end=True, metric_for_best_model='eval_loss', greater_is_better=False,
     logging_steps=10, report_to='tensorboard', seed=42,
 )
-lora = LoraConfig(r=16, lora_alpha=32, target_modules='all-linear', task_type='CAUSAL_LM')
+# Rehber 11. bölüm: base model <|im_end|>'i neredeyse hiç görmedi, satırı eğitilmemiş. LoRA bu satıra dokunmaz;
+# yalnızca bu satır ayrıca eğitilir (yalnızca SFT'de). Qwen3'te numara 151645.
+IM_END = tok.convert_tokens_to_ids('<|im_end|>')
+print('<|im_end|> numarası:', IM_END)
+lora = LoraConfig(r=16, lora_alpha=32, target_modules='all-linear', task_type='CAUSAL_LM',
+                  trainable_token_indices=[IM_END])
 trainer = SFTTrainer(model=model, args=args, train_dataset=train_ds, eval_dataset=val_ds,
                      processing_class=tok, peft_config=lora)
 trainer.model.print_trainable_parameters()
+trainable, _ = trainer.model.get_nb_trainable_parameters()
+assert any('trainable_tokens' in n and p.requires_grad for n, p in trainer.model.named_parameters()), \
+    '<|im_end|> satırı eğitime girmedi (trainable_token_indices)'
+if not SMOKE:
+    # Rehber: 17.434.624 olmalı; 17.432.576 ise satır eğitime girmemiştir.
+    assert trainable == 17_434_624, f'Eğitilecek parametre {trainable:,}; rehber 17.434.624 bekliyor'
 
 # Yalnızca cevaplardan öğrenme gerçekten açık mı? (Şekil 4: bütün token'lar maskelenmişse loss düşmez)
 # TRL assistant_masks'i labels'a katar: loss dışındaki token'lar -100 olur.
@@ -342,12 +353,19 @@ code("""
 code("""
 RESUME = False
 import time; t0 = time.time()
-trainer.train(resume_from_checkpoint=RESUME)
+try:
+    trainer.train(resume_from_checkpoint=RESUME)
+except AttributeError as e:
+    if 'bias' in str(e):
+        raise RuntimeError('Rehber 11. bölümdeki bilinen trl 1.17.1 + peft 0.21.2 hatası (lm_head.bias). '
+                           'Kütüphane sürümlerini DEĞİŞTİRMEYİN; danışmanınıza haber verin.') from e
+    raise
 trainer.save_model(str(MODELS / 'sft_adapter'))
 save_loss_curve(trainer.state.log_history, MODELS / 'sft_loss.png', 'SFT loss (Domain Base v1.0, LoRA r=16)')
 info = {'sure_dakika_bu_oturum': round((time.time() - t0) / 60, 1), 'adim': trainer.state.global_step,
         'secilen_checkpoint': trainer.state.best_model_checkpoint, 'en_iyi_dogrulama_loss': trainer.state.best_metric,
-        'ornek_train': len(train_ds), 'ornek_validation': len(val_ds)}
+        'ornek_train': len(train_ds), 'ornek_validation': len(val_ds), 'egitilen_parametre': trainable,
+        'im_end_satiri_egitildi': True}
 (EVAL / 'sft_egitim_ozeti.json').write_text(json.dumps(info, ensure_ascii=False, indent=2))
 print(info)
 """),
@@ -371,8 +389,26 @@ if not S3_PATH.exists():
     merged.generation_config.eos_token_id = im_end
     merged.save_pretrained(S3_PATH); tok.save_pretrained(S3_PATH)
     del base, merged; free_gpu()
+"""),
+md("### Merge kontrolü (rehber Adım 7)\nKaydedilen S3 diskten yeniden yüklenir ve S2 ile karşılaştırılır: gömme matrisinde yalnızca `<|im_end|>` satırı değişmiş olmalı, giriş gömmesi ile `lm_head` hâlâ aynı matris olmalı."),
+code("""
+tok = AutoTokenizer.from_pretrained(S3_PATH)
+IM_END = tok.convert_tokens_to_ids('<|im_end|>')
+s2 = AutoModelForCausalLM.from_pretrained(S2_PATH, dtype=torch.float16)
+s3 = AutoModelForCausalLM.from_pretrained(S3_PATH, dtype=torch.float16)
+e2, e3 = s2.get_input_embeddings().weight, s3.get_input_embeddings().weight
+changed = (e2 != e3).any(dim=1).nonzero().flatten().tolist()
+tied = s3.get_output_embeddings().weight.data_ptr() == e3.data_ptr()
+merge_check = {'degisen_satirlar': changed, 'im_end': IM_END, 'tie_word_embeddings': s3.config.tie_word_embeddings,
+               'lm_head_ayni_matris': tied, 'eos': s3.generation_config.eos_token_id}
+print(merge_check)
+assert changed == [IM_END], f'Beklenen yalnızca {IM_END}, değişen: {changed[:10]}'
+assert s3.generation_config.eos_token_id == IM_END
+if s2.config.tie_word_embeddings:
+    assert tied, 'lm_head giriş gömmesinden ayrılmış'
+update_results(RESULTS, S3_merge_kontrolu=merge_check)
+del s2, s3, e2, e3; free_gpu()
 model, tok = load(str(S3_PATH))
-print('eos:', model.generation_config.eos_token_id, tok.convert_ids_to_tokens(model.generation_config.eos_token_id))
 """),
 md("### Duman testi (3–5 soru)"),
 code("""
@@ -380,7 +416,21 @@ smoke_path = EVAL / 'duman_testi_S3.jsonl'
 smoke_path.unlink(missing_ok=True)
 generate_answers(model, tok, eval_rows[:5], smoke_path, SYSTEM_PROMPT, 'S3')
 for a in read_jsonl(smoke_path):
-    print('---', a['id'], 'durdu:', a['stopped_at_im_end'], '\\n', a['answer'][:600])
+    print('---', a['id'], 'durdu:', a['stopped_at_im_end'], 'token:', a['new_tokens'], '\\n', a['answer'][:600])
+"""),
+md("### Durma sayımı (validation, değerlendirme seti değil)\nRehber: 50–100 validation sorusunda kaçının 512 token'a varmadan `<|im_end|>` ile durduğunu sayın."),
+code("""
+N_STOP = 10 if SMOKE else 100
+val_q = [{'id': r['id'], 'question': r['instruction']}
+         for r in read_jsonl(DATA / 'instruction_validation.jsonl')][:N_STOP]
+stop_path = EVAL / 'durma_sayimi_validation_S3.jsonl'
+generate_answers(model, tok, val_q, stop_path, SYSTEM_PROMPT, 'S3', max_new_tokens=cfg['generation']['max_new_tokens'])
+stops = list(read_jsonl(stop_path))
+n_stop = sum(a['stopped_at_im_end'] for a in stops)
+update_results(RESULTS, S3_validation_durma={'soru': len(stops), 'im_end_ile_duran': n_stop,
+               'ortalama_token': sum(a['new_tokens'] for a in stops) / len(stops)})
+print(f'{n_stop} / {len(stops)} cevap kendiliğinden durdu')
+# Çoğu durmuyorsa: rehber 15. bölüm, "Loss eğrisi sağlıklı ama bütün cevaplar 512 token'da kesiliyor".
 """),
 md("### Bütün değerlendirme soruları"),
 code("""

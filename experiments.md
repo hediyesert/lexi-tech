@@ -470,3 +470,17 @@ yer olduğu için Qwen3-0.6B ile deneme Colab'a bırakıldı.
 - Puanlama tablosu, analiz ve bootstrap deneme cevaplarıyla uçtan uca çalıştı.
 
 Karar: Asıl eğitimden önce Colab'da Qwen3-0.6B ile küçük deneme ve checkpoint'ten devam denemesi yapılacak.
+
+## 25. Rehberin Güncel Sürümü: <|im_end|> Satırı (23.12.2026)
+
+Final Rehberi'nin yeni sürümü SFT'ye kural ekledi: LoRA'ya ek olarak `<|im_end|>` gömme satırı eğitilecek
+(`trainable_token_indices`), parametre sayısı 17.434.624 olmalı, merge sonrası yalnızca bu satır değişmiş ve
+`lm_head` bağlı kalmış olmalı, 50–100 validation sorusunda durma sayılmalı.
+
+Not defterleri 04 ve 05 buna göre değiştirildi ve küçük test modeliyle yerelde baştan sona çalıştırıldı:
+eğitilen parametre 11.008 → 11.016 (modelin gizli boyutu 8, yani tek satır); merge sonrası yalnızca 151645 numaralı
+satır değişti; durma sayımı çalıştı (rastgele ağırlıklı modelde 0/10, beklenen). Rehberin uyardığı `lm_head.bias`
+hatası görülmedi; ancak test modelinde giriş ve çıkış gömmesi bağlı değil, Qwen3-1.7B'de bağlı. Hata gerçek modelde
+çıkabilir; not defteri bu durumda sürüm değiştirmeden durup danışmana bildirmeyi söyler.
+
+Karar: Teslim öncesi 14 soru `reports/final/TESLIM_KONTROL.md` içinde, kaynak ve durumla izleniyor.
