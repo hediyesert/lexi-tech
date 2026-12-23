@@ -20,7 +20,7 @@ Depo özelse Colab *Secrets* bölümüne `GITHUB_TOKEN` ekleyin. Token'ları hi�
 """),
 code("""
 from google.colab import drive, userdata
-drive.mount('/content/drive')
+drive.mount('/content/drive', timeout_ms=600_000)   # izin penceresi için 10 dk bekler
 
 import os, sys
 REPO = '/content/lexi-tech'
