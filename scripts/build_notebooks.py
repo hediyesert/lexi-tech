@@ -34,6 +34,8 @@ if not os.path.exists(REPO):
 else:
     os.system(f'git -C {REPO} pull -q')
 !pip install -q -r {REPO}/requirements-train.txt
+# Colab'da hazır kurulu eski torchao (0.10) PEFT'in içe aktarılmasını bozar; projede kullanılmıyor.
+!pip uninstall -y -q torchao
 sys.path.insert(0, f'{REPO}/scripts')
 """),
 code("""

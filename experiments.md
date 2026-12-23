@@ -484,3 +484,12 @@ hatası görülmedi; ancak test modelinde giriş ve çıkış gömmesi bağlı d
 çıkabilir; not defteri bu durumda sürüm değiştirmeden durup danışmana bildirmeyi söyler.
 
 Karar: Teslim öncesi 14 soru `reports/final/TESLIM_KONTROL.md` içinde, kaynak ve durumla izleniyor.
+
+## 26. Colab Küçük Deneme (23.12.2026)
+
+Qwen3-0.6B ile `SMOKE = True`, T4 GPU. Sayılar yalnızca kodu sınar, raporda kullanılmaz.
+
+- Not defteri 01 hatasız: S0 perplexity ve TurkishMMLU (20 soru/ders, 36,1), S1 10/10 cevap, 8'i `<|im_end|>` ile durdu.
+- Not defteri 02: Colab'da hazır kurulu `torchao` 0.10, PEFT 0.21.2'nin içe aktarılmasını bozdu
+  (`ImportError: ... only versions above 0.16.0`). Paket projede kullanılmadığı için kurulum hücresinde kaldırıldı;
+  rehberdeki kütüphane sürümleri değişmedi.
