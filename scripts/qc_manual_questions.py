@@ -6,9 +6,9 @@
       Doldurulan tabloyu eval/manual_questions_v1.0.jsonl dosyasına geri yazar.
 
 Bir satır yalnızca şu durumda `elle_yazildi` olur: `yeni_soru` dolu ve taslaktan
-farklı, `yazan` bir grup üyesi. `yeni_referans` boşsa taslak referans kullanılır
+farklı, `yazan` projeyi yapan kişi (asistan değil). `yeni_referans` boşsa taslak referans kullanılır
 ve yazan kişi onu kontrol etmiş sayılır (`reviewed_by`). Diğer satırlar
-`asistan_taslagi` olarak kalır. Grup taslakta olmayan yeni sorular da ekleyebilir:
+`asistan_taslagi` olarak kalır. Taslakta olmayan yeni sorular da ekleyebilir:
 `id` boş bırakılır, `task_type` ve `yeni_soru`/`yeni_referans` doldurulur.
 """
 import csv
@@ -65,7 +65,7 @@ def import_(path):
         row["review_note"] = s["not"].strip()
         if new_q:
             if not writer or writer.lower() == "asistan":
-                problems.append(f"{row['id']}: yazan grup üyesi olmalı")
+                problems.append(f"{row['id']}: yazan projeyi yapan kişi olmalı (asistan olamaz)")
                 continue
             draft_q = s["taslak_soru"].strip()
             if draft_q and new_q == draft_q:

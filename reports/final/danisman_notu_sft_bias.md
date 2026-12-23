@@ -11,3 +11,6 @@ Qwen3-0.6B-Base ile tekrarlandı; 1.7B-Base de aynı yapıda. `trainable_token_i
 zaman `<|im_end|>` satırı eğitilmiyor.
 
 Nasıl ilerlememizi istersiniz?
+
+Ayrıca: Projeyi tek başıma yapıyorum. Rehberdeki grup kalibrasyonu yerine ilk 20 satırı birkaç gün arayla iki kez
+puanlayıp iki tur arasındaki uyumu raporlamayı öneriyorum. Uygun mudur?

@@ -4,7 +4,7 @@ Kaynaklar:
   - data/final/instruction_test.jsonl: görev türü başına en fazla
     `max_from_test_per_task` soru, seed 42 ile seçilir.
   - eval/manual_questions_v1.0.jsonl: elle yazılan sorular. `origin`
-    `elle_yazildi` (grup üyesi yazdı veya yeniden yazdı) ya da
+    `elle_yazildi` (projeyi yapan kişi yazdı veya yeniden yazdı) ya da
     `asistan_taslagi` (asistan taslağı, insan incelemesi bekliyor) olur.
 
 Sızıntı kontrolü (rehber Adım 1): her değerlendirme sorusu instruction
@@ -12,7 +12,7 @@ train ve validation sorularıyla karşılaştırılır.
   1. Küçük harf + baş/son boşluk silme sonrası birebir eşleşme.
   2. Art arda `leakage_ngram_words` (8) kelimelik ortak dizi.
 Takılan sorular sete girmez, eval/leakage_report_v1.0.json dosyasında listelenir.
-Bir grup üyesi takılan soruyu okuyup "farklı soru" kararı verirse
+Projeyi yapan kişi takılan soruyu okuyup "farklı soru" kararı verirse
 eval/leakage_decisions_v1.0.csv dosyasına `id,karar,karar_veren,gerekce`
 satırı ekler (karar=farkli_soru). Birebir eşleşmeler bu kararla geri alınamaz.
 
@@ -82,7 +82,7 @@ def load_manual(path):
         assert r["question"].strip() and r["reference_answer"].strip(), r["id"]
         if r["origin"] == "elle_yazildi":
             assert r["written_by"] not in (None, "", "asistan"), (
-                f"{r['id']}: elle_yazildi için yazan grup üyesi olmalı")
+                f"{r['id']}: elle_yazildi için yazan projeyi yapan kişi olmalı")
     return rows
 
 

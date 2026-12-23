@@ -1,21 +1,21 @@
 # Teslimden önce kendimize soruyoruz (Final Rehberi, 22. bölüm)
 
-Her soru için cevabın nereden geldiği ve şu anki durumu. "Bekliyor" satırları Colab eğitimi veya grup işi
+Her soru için cevabın nereden geldiği ve şu anki durumu. "Bekliyor" satırları Colab eğitimi veya sizin işiniz
 bitince doldurulur; değerler uydurulmaz. Son güncelleme: 23.12.2026.
 
 | # | Soru | Cevabın kaynağı | Durum |
 |---|---|---|---|
-| 1 | Değerlendirme setimiz kaç sorudan oluşuyor, kaçı elle yazıldı, eğitim verisiyle örtüşmediğini nasıl kontrol ettik? | `EVAL_CARD.md`, `eval/leakage_report_v1.0.json` | 223 soru; sızıntı kontrolü (birebir + 8 kelime) yapıldı, 3 soru çıkarıldı. **Elle yazılan 0 / ≥50**: 62 taslak grup tarafından yeniden yazılmayı bekliyor (`eval/elle_soru_yazim_v1.0.csv`). |
+| 1 | Değerlendirme setimiz kaç sorudan oluşuyor, kaçı elle yazıldı, eğitim verisiyle örtüşmediğini nasıl kontrol ettik? | `EVAL_CARD.md`, `eval/leakage_report_v1.0.json` | 223 soru; sızıntı kontrolü (birebir + 8 kelime) yapıldı, 3 soru çıkarıldı. **Elle yazılan 0 / ≥50**: 62 taslak sizin yeniden yazmanızı bekliyor (`eval/elle_soru_yazim_v1.0.csv`). |
 | 2 | Eğitimden önce S0 ve S1'in sonuçları neydi? | `eval/sonuclar.json` (S0_alan_ppl, S0_genel_ppl, S0_turkishmmlu, S1_turkishmmlu), `eval/cevaplar_S1.jsonl` | Bekliyor: not defteri 01 (Colab) |
 | 3 | CPT'de kaç token alan, kaç token genel veri kullandık? Eğitim ne kadar sürdü? | `eval/cpt_veri_ozeti.json`, `eval/cpt_egitim_ozeti.json`, `experiments.md` | Bekliyor: not defteri 02. Beklenen: ~1,44M alan + ~0,16M genel (%10) |
 | 4 | CPT ve SFT loss eğrilerimiz neye benziyor? Ezberleme veya öğrenmeme var mı? | `models/cpt_loss.png`, `models/sft_loss.png` (depoya `reports/final/` altına kopyalanır) | Bekliyor: not defteri 02 ve 04 |
 | 5 | CPT alan perplexity'sini ne kadar düşürdü? Genel Türkçede ne kaybettik? | `eval/sonuclar.json` S0/S2 PPL ve TurkishMMLU | Bekliyor: not defteri 03. Sınır: alan PPL yalnızca TCK ile ölçülür |
 | 6 | SFT'de chat template'i nasıl kontrol ettik? Hangi checkpoint seçildi? | Not defteri 04 template çıktısı ve maske kontrolü, `eval/sft_egitim_ozeti.json` | Kontrol kodu hazır ve yerelde denendi; seçilen checkpoint bekliyor |
 | 7 | S1 ve S3'ün cevapları aynı ayarlarla mı üretildi? | `final_lib.generate_answers` (ikisi de aynı fonksiyon), `config.yaml` `final.system_prompt` ve `final.generation` | Evet, kodla garanti: aynı sistem mesajı, `enable_thinking=False`, `do_sample=False`, 512 token, `<|im_end|>`'de durma |
-| 8 | Puanlamayı nasıl yaptık, sistem adlarını nasıl gizledik? | `scripts/22_build_scoring_sheet.py`, `EVAL_CARD.md` | Yöntem hazır (karışık sıra, C0001 kodları, ayrı `anahtar.csv`). Puanlama ve kalibrasyon bekliyor (grup) |
+| 8 | Puanlamayı nasıl yaptık, sistem adlarını nasıl gizledik? | `scripts/22_build_scoring_sheet.py`, `EVAL_CARD.md` | Yöntem hazır (karışık sıra, C0001 kodları, ayrı `anahtar.csv`). Puanlama ve kalibrasyon bekliyor (tek kişi: iki turlu kendi kendine kalibrasyon, danışmana sorulacak) |
 | 9 | S3 ile S1 arasındaki fark anlamlı mı? | `scripts/23_analyze_results.py` (bootstrap, 1000 tekrar, %95 aralık) | Bekliyor: puanlama |
 | 10 | Modelimiz hangi görev türlerinde iyi, hangilerinde zayıf? | `reports/final/sonuc_tablolari.md` görev türü tablosu | Bekliyor: puanlama |
-| 11 | En sık hatalar neler, verimizdeki hangi probleme bağlanıyor? | `eval/hata_analizi.csv` (≥30 cevap, hata türü grup tarafından) | Bekliyor: puanlama ve hata analizi |
+| 11 | En sık hatalar neler, verimizdeki hangi probleme bağlanıyor? | `eval/hata_analizi.csv` (≥30 cevap, hata türü elle) | Bekliyor: puanlama ve hata analizi |
 | 12 | S1–S3 farkının ne kadarı CPT'den, ne kadarı SFT verimizden geliyor, neden ayıramıyoruz? | Aşağıdaki açıklama | Cevaplandı |
 | 13 | Modeller HF'te, belgeler GitHub'da eksiksiz mi? | `notebooks/06_hf_yukleme.ipynb`, `README.md` | Belgeler GitHub'da; modeller bekliyor (gizli depo, kullanım hakkı onayı yok) |
 | 14 | Başka biri belgelerimizle aynı sonuçları üretebilir mi? | `README.md` sırası, sabit seed 42, `requirements-train.txt` (rehber sürümleri), not defterleri tek kaynaktan (`scripts/build_notebooks.py`) | Kod ve sürümler sabit; sonuçlar üretilince doğrulanacak |

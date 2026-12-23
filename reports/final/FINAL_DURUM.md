@@ -1,28 +1,28 @@
 # Final dönemi durum tablosu
 
-Final Rehberi'nin adımları, bu depodaki karşılıkları ve kimin yapacağı. "Grup" yazan işler insan işidir;
+Final Rehberi'nin adımları, bu depodaki karşılıkları ve kimin yapacağı. "Siz" yazan işler insan işidir (proje tek kişilik);
 asistan bu adımları doldurmaz.
 
 | Rehber adımı | Dosya | Durum | Kim |
 |---|---|---|---|
 | Hazırlık: altı veri dosyası | `scripts/20_prepare_final_files.py` → `data/final/instruction_{train,validation,test}.jsonl` | Hazır | – |
-| Hazırlık: Drive, HF hesabı, token | Drive'da `bitirme/data/final/` içine altı dosyanın kopyası | Bekliyor | Grup |
+| Hazırlık: Drive, HF hesabı, token | Drive'da `bitirme/data/final/` içine altı dosyanın kopyası | Bekliyor | Siz |
 | Hazırlık: yerel kod denemesi (20 MB test modeli, CPU) | `scripts/smoke_local.py` | 01–05 hatasız; 2 hata bulundu ve düzeltildi | – |
-| Hazırlık: küçük deneme (0.6B, 50 doküman, 100 örnek) | Not defterlerinde `SMOKE = True` | Bekliyor (Colab oturumu) | Grup + asistan |
+| Hazırlık: küçük deneme (0.6B, 50 doküman, 100 örnek) | Not defterlerinde `SMOKE = True` | Bekliyor (Colab oturumu) | Siz + asistan |
 | Adım 1: değerlendirme seti | `scripts/21_build_eval_set.py`, `eval/eval_v1.0.jsonl`, `EVAL_CARD.md` | 223 soru, sızıntı temiz | – |
-| Adım 1: elle yazılmış ≥50 soru | `eval/elle_soru_yazim_v1.0.csv` → `scripts/qc_manual_questions.py import` | Yeniden yazım bekliyor | Grup |
-| Adım 2: S0 PPL, TurkishMMLU, S1 cevapları | `notebooks/01_hazir_modeller.ipynb` | Bekliyor | Grup (Colab) |
-| Adım 3–4: CPT verisi ve eğitimi | `notebooks/02_cpt.ipynb` | Bekliyor | Grup (Colab) |
-| Adım 5: Domain Base, S2 ölçümü | `notebooks/03_domain_base.ipynb` | Bekliyor | Grup (Colab) |
-| Adım 6: SFT (+ `<|im_end|>` satırı, rehberin 23.12 sürümü) | `notebooks/04_sft.ipynb` | Bekliyor | Grup (Colab) |
-| Adım 7: Domain Assistant, merge kontrolü, durma sayımı, S3 cevapları | `notebooks/05_domain_assistant.ipynb` | Bekliyor | Grup (Colab) |
+| Adım 1: elle yazılmış ≥50 soru | `eval/elle_soru_yazim_v1.0.csv` → `scripts/qc_manual_questions.py import` | Yeniden yazım bekliyor | Siz |
+| Adım 2: S0 PPL, TurkishMMLU, S1 cevapları | `notebooks/01_hazir_modeller.ipynb` | Bekliyor | Siz (Colab) |
+| Adım 3–4: CPT verisi ve eğitimi | `notebooks/02_cpt.ipynb` | Bekliyor | Siz (Colab) |
+| Adım 5: Domain Base, S2 ölçümü | `notebooks/03_domain_base.ipynb` | Bekliyor | Siz (Colab) |
+| Adım 6: SFT (+ `<|im_end|>` satırı, rehberin 23.12 sürümü) | `notebooks/04_sft.ipynb` | Bekliyor | Siz (Colab) |
+| Adım 7: Domain Assistant, merge kontrolü, durma sayımı, S3 cevapları | `notebooks/05_domain_assistant.ipynb` | Bekliyor | Siz (Colab) |
 | Teslim öncesi 14 soru | `reports/final/TESLIM_KONTROL.md` | Soru başına durum | – |
 | Adım 8: kör puanlama tablosu | `scripts/22_build_scoring_sheet.py` | Hazır, cevap bekliyor | – |
-| Adım 8: kalibrasyon ve puanlama | `eval/puanlama_dolu.csv` | Bekliyor | Grup |
+| Adım 8: kalibrasyon ve puanlama (tek kişi: iki turlu kendi kendine kalibrasyon, sapma) | `eval/puanlama_dolu.csv` | Bekliyor | Siz |
 | Adım 9: tablolar, bootstrap | `scripts/23_analyze_results.py` → `reports/final/sonuc_tablolari.md` | Hazır, puan bekliyor | – |
-| Adım 9: hata analizi (≥30 cevap) | `eval/hata_analizi.csv` (hata türü sütunları boş üretilir) | Bekliyor | Grup |
-| Model Card'lar | `model_cards/DOMAIN_BASE_CARD.md`, `model_cards/DOMAIN_ASSISTANT_CARD.md` | Taslak | Grup |
-| HF yükleme (gizli) | `notebooks/06_hf_yukleme.ipynb` | Bekliyor | Grup |
+| Adım 9: hata analizi (≥30 cevap) | `eval/hata_analizi.csv` (hata türü sütunları boş üretilir) | Bekliyor | Siz |
+| Model Card'lar | `model_cards/DOMAIN_BASE_CARD.md`, `model_cards/DOMAIN_ASSISTANT_CARD.md` | Taslak | Siz |
+| HF yükleme (gizli) | `notebooks/06_hf_yukleme.ipynb` | Bekliyor | Siz |
 
 ## Rehberden bilinçli sapmalar
 
@@ -31,7 +31,7 @@ asistan bu adımları doldurmaz.
 | CPT `eval_steps`/`save_steps` | 200 | toplam adımın onda biri (yaklaşık 10) | Corpus yaklaşık 1,44M alan token'ı; %10 replay ile ~100 adım. 200'de hiç doğrulama olmaz. |
 | Alan PPL metni | test kümesinin ilk 300 dokümanı | 49 chunk (tamamı) | Corpus test kümesi tek kanundur (TCK, 49 chunk). |
 | CPT doğrulama | 300 doküman | 33 chunk (tamamı) | Corpus validation kümesi tek kanundur (Anayasa). |
-| Değerlendirme kökeni | `instruction_test`, `elle_yazildi` | ek olarak `asistan_taslagi` | Asistanın yazdığı sorular, grup yeniden yazana kadar elle yazılmış sayılmaz. |
+| Değerlendirme kökeni | `instruction_test`, `elle_yazildi` | ek olarak `asistan_taslagi` | Asistanın yazdığı sorular, siz yeniden yazana kadar elle yazılmış sayılmaz. |
 
 Alan PPL'nin tek kanunla (TCK) ölçülmesi sonuçların TCK'ya özgü olabileceği anlamına gelir; raporda yazılmalı.
 

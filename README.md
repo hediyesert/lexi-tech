@@ -44,7 +44,7 @@ Hedef: Qwen3-1.7B-Base üzerine CPT ile **Domain Base v1.0** (S2), ardından SFT
 | Sonuç tablosu | [puanlamadan sonra: reports/final/sonuc_tablolari.md] |
 
 Yerel sıra: `20_prepare_final_files.py` → `21_build_eval_set.py` → Colab 01–05 → `22_build_scoring_sheet.py` →
-grup puanlaması → `23_analyze_results.py`.
+elle puanlama → `23_analyze_results.py`.
 
 ## Kurulum ve çalıştırma
 

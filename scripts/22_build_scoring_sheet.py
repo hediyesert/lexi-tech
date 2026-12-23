@@ -1,7 +1,7 @@
 """Adım 8: S1 ve S3 cevaplarından kör puanlama tablosu.
 
 Çıktı: eval/puanlama.csv (puanlayanlara) ve eval/anahtar.csv (puanlama bitene
-kadar açılmaz). Puanları grup üyeleri doldurur; bu script puan yazmaz.
+kadar açılmaz). Puanları projeyi yapan kişi doldurur; bu script puan yazmaz.
 """
 import sys
 

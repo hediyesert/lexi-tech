@@ -50,4 +50,4 @@ paylaşım hak incelemesine bağlıdır.
 ## Sürüm geçmişi ve hazırlayanlar
 
 - v1.0 ([tarih]): ilk sürüm.
-- Hazırlayanlar: [grup üyeleri]. Danışman: [ad].
+- Hazırlayan: [ad soyad]. Danışman: [ad].

@@ -332,7 +332,7 @@ def load_scores(filled_path, key_path):
                 problems.append(f"{r['kod']}: ret sorusunda dogru_ret boş")
             row["dogru_ret"] = _yes(r["dogru_ret"])
         if not row["puanlayan"] or row["puanlayan"].lower() == "asistan":
-            problems.append(f"{r['kod']}: puanlayan grup üyesi olmalı")
+            problems.append(f"{r['kod']}: puanlayan projeyi yapan kişi olmalı (asistan olamaz)")
         scores.append(row)
     return scores, problems
 
@@ -399,7 +399,7 @@ def summarize(scores, results, seed=42):
 
 
 def error_sheet(scores, eval_path, answers_path, out_path, max_score=2):
-    """S3'ün dogruluk<=2 cevapları; hata_turu ve muhtemel_neden grup tarafından doldurulur."""
+    """S3'ün dogruluk<=2 cevapları; hata_turu ve muhtemel_neden elle doldurulur."""
     questions = {r["id"]: r for r in read_jsonl(eval_path)}
     answers = {r["id"]: r["answer"] for r in read_jsonl(answers_path)}
     rows = [s for s in scores if s["sistem"] == "S3" and s["dogruluk"] <= max_score]

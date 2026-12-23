@@ -107,7 +107,7 @@ def test_assistant_cannot_score(tmp_path):
         "kod,gorev_turu,ret_sorusu,soru,referans_cevap,model_cevabi,dogruluk,kapsam,uydurma,dogru_ret,puanlayan,not\n"
         "C0001,usul_sure,hayir,s,r,c,5,5,hayır,,asistan,\n", encoding="utf-8")
     _, problems = load_scores(tmp_path / "dolu.csv", tmp_path / "anahtar.csv")
-    assert problems and "grup üyesi" in problems[0]
+    assert problems and "projeyi yapan kişi" in problems[0]
 
 
 def test_results_json_is_valid_if_present():

@@ -1,7 +1,7 @@
 # LexiTech TR Evaluation Dataset v1.0 (taslak)
 
 **Durum:** Taslak. 62 soru asistan taslağıdır (`origin=asistan_taslagi`); rehberin "en az 50 elle yazılmış soru"
-şartı, bir grup üyesi bu soruları gerçek kullanıcı gibi yeniden yazıp `origin=elle_yazildi` yapınca karşılanır.
+şartı, projeyi yapan kişi bu soruları gerçek kullanıcı gibi yeniden yazıp `origin=elle_yazildi` yapınca karşılanır.
 Puanlama henüz yapılmadı.
 
 Dosya: `eval/eval_v1.0.jsonl`. Üreten: `scripts/21_build_eval_set.py`. Alanlar: `id`, `task_type`, `origin`,
@@ -34,7 +34,7 @@ kişiye özel tahmin (1), alan dışı (9, `alan_disi` türünde).
 Her soru instruction train ve validation sorularıyla karşılaştırılır: (1) küçük harf ve kırpma sonrası birebir
 eşleşme, (2) art arda 8 kelimelik ortak dizi. 3 test sorusu takıldı ve çıkarıldı; ayrıntı
 `eval/leakage_report_v1.0.json`. İkisi kalıp ifade benzerliği ("zamanaşımı süresi ne kadardır ve ne zaman başlar"),
-biri aynı şablonun farklı karar numarasıdır. Bir grup üyesi takılan soruyu okuyup farklı bulursa
+biri aynı şablonun farklı karar numarasıdır. Projeyi yapan kişi takılan soruyu okuyup farklı bulursa
 `eval/leakage_decisions_v1.0.csv` ile geri alabilir; birebir eşleşme geri alınamaz.
 
 Test kümesi vizede kaynak dosya ve kanun maddesi düzeyinde train'den ayrıldığı için madde düzeyinde de çakışma yoktur.
@@ -52,7 +52,7 @@ S1 ve S3 cevapları karıştırılır, `C0001…` kodlarıyla `eval/puanlama.csv
 | uydurma | evet/hayır (referansta veya kanun metninde olmayan iddia; uydurma madde numarası dahil) |
 | dogru_ret | evet/hayır, yalnızca `ret_sorusu=evet` satırlarında (bilgi_yetersizligi ve alan_disi) |
 
-İlk 20 satır grupça kalibre edilir, kalan satırlar paylaştırılır, her satıra `puanlayan` yazılır.
+Proje tek kişilik olduğu için rehberin grup kalibrasyonu (ilk 20 satırı birlikte puanlama) yapılamaz. Önerilen uyarlama: ilk 20 satır puanlanır, birkaç gün sonra aynı satırlar önceki puanlara bakmadan yeniden puanlanır ve iki tur arasındaki uyum raporlanır. Bu bir sapmadır ve danışmana sorulacaktır. Her satıra `puanlayan` yazılır.
 Puanlayanlar: [doldurulacak]. Asistan puan girmez; `23_analyze_results.py` `puanlayan=asistan` satırını reddeder.
 
 ## Sınırlılıklar

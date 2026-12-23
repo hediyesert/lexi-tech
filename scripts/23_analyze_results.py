@@ -2,7 +2,7 @@
 
 Girdi: eval/puanlama_dolu.csv, eval/anahtar.csv, eval/sonuclar.json.
 Çıktı: eval/analiz_v1.0.json, reports/final/sonuc_tablolari.md,
-eval/hata_analizi.csv (S3 doğruluk <= 2; hata türünü grup doldurur).
+eval/hata_analizi.csv (S3 doğruluk <= 2; hata türü elle doldurulur).
 Eksik veya asistan tarafından girilmiş puan varsa durur.
 """
 import json
