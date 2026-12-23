@@ -34,6 +34,6 @@ yalnızca S0–S2 karşılaştırmasında (perplexity ve TurkishMMLU) görürüz
 |---|---|
 | `trainable_token_indices=[<|im_end|>]`, yalnızca SFT | Not defteri 04, `LoraConfig` |
 | Eğitilecek parametre 17.434.624 | Not defteri 04'te `assert` |
-| trl/peft `lm_head.bias` hatasında sürüm değiştirmeme | Not defteri 04, hata yakalanıp danışmana bildirme mesajı |
+| trl/peft `lm_head.bias` hatasında sürüm değiştirmeme | Sürümler aynı; not defteri 04 `lm_head.bias = None` veriyor (experiments.md 27), danışmana bilgi notu |
 | Merge sonrası yalnızca `<|im_end|>` satırı değişmiş, `lm_head` bağlı | Not defteri 05, merge kontrolü |
 | 50–100 validation sorusunda durma sayımı | Not defteri 05, `eval/durma_sayimi_validation_S3.jsonl` |

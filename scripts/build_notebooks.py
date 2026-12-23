@@ -344,6 +344,15 @@ lora = LoraConfig(r=16, lora_alpha=32, target_modules='all-linear', task_type='C
                   trainable_token_indices=[IM_END])
 trainer = SFTTrainer(model=model, args=args, train_dataset=train_ds, eval_dataset=val_ds,
                      processing_class=tok, peft_config=lora)
+# Rehber 11. bölümdeki bilinen hata: TRL loss'u hesaplarken lm_head.bias okuyor; PEFT'in <|im_end|> satırı için
+# lm_head'i saran katmanında (TrainableTokensWrapper) bu özellik yok. Sürümler değişmeden çözüm: Qwen3'ün lm_head'inde
+# bias zaten yok (None), sarmalayıcıya da aynısı verilir. Ağırlık tarafı (lm_head.weight) PEFT'in eğitilen satırı
+# içeren birleşik matrisi olduğu için hesap değişmez; yerelde iki yolun loss'u aynı çıktı (experiments.md 27).
+head = trainer.model.get_output_embeddings()
+if type(head).__name__ == 'TrainableTokensWrapper' and not hasattr(head, 'bias'):
+    assert head.original_module.bias is None, 'lm_head bias taşıyor; bu çözüm geçerli değil'
+    head.bias = None
+    print('lm_head.bias = None verildi (rehber 11. bölüm, bilinen hata)')
 trainer.model.print_trainable_parameters()
 trainable, _ = trainer.model.get_nb_trainable_parameters()
 assert any('trainable_tokens' in n and p.requires_grad for n, p in trainer.model.named_parameters()), \
@@ -368,13 +377,7 @@ code("""
 code("""
 RESUME = False
 import time; t0 = time.time()
-try:
-    trainer.train(resume_from_checkpoint=RESUME)
-except AttributeError as e:
-    if 'bias' in str(e):
-        raise RuntimeError('Rehber 11. bölümdeki bilinen trl 1.17.1 + peft 0.21.2 hatası (lm_head.bias). '
-                           'Kütüphane sürümlerini DEĞİŞTİRMEYİN; danışmanınıza haber verin.') from e
-    raise
+trainer.train(resume_from_checkpoint=RESUME)
 trainer.save_model(str(MODELS / 'sft_adapter'))
 save_loss_curve(trainer.state.log_history, MODELS / 'sft_loss.png', 'SFT loss (Domain Base v1.0, LoRA r=16)')
 info = {'sure_dakika_bu_oturum': round((time.time() - t0) / 60, 1), 'adim': trainer.state.global_step,

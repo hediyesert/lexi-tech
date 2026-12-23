@@ -511,3 +511,17 @@ Qwen3-0.6B ile `SMOKE = True`, T4 GPU. Sayılar yalnızca kodu sınar, raporda k
   yoluyla hesaplıyor ve `lm_head.bias` okuyor. Model `tie_word_embeddings=True` olduğu için `lm_head`, PEFT'in
   `<|im_end|>` satırını eğitmek için sardığı gömme katmanı; sarmalayıcıda `bias` yok. Bu yol bir ayarla kapatılamıyor.
   Rehbere uyarak kütüphane sürümleri değiştirilmedi ve kod etrafından dolaşılmadı; danışmana soruldu.
+
+## 27. SFT `lm_head.bias` Hatasının Çözümü (23.12.2026)
+
+Rehber 11. bölüm bu hatada sürüm değiştirilmemesini ve danışmana haber verilmesini istiyor; kod düzeltmesini
+yasaklamıyor. Sürümler aynı kalarak çözüldü:
+
+- PEFT'in sarmalayıcısı `weight` isteğini, eğitilen `<|im_end|>` satırını içeren birleşik matrisle (türevlenebilir)
+  cevaplıyor; yalnızca `bias` adını tanımıyor. Qwen3'ün `lm_head` katmanında bias yok (`None`).
+- Not defteri 04, trainer kurulduktan sonra sarmalayıcıya `bias = None` veriyor; önce asıl katmanın bias'ının
+  gerçekten `None` olduğunu `assert` ile denetliyor.
+- Yerel sağlama (Qwen3-0.6B-Base, CPU, 16 örnek): TRL'nin birleşik yolundaki loss 3,47303, modelin normal
+  yolundaki loss 3,47297 (fark parçalı hesaptan gelen yuvarlama). 3 adım eğitim hatasız tamamlandı, loss
+  3,68 → 2,82; `<|im_end|>` satırının eğitilen kopyası değişti.
+- Danışmana bilgi notu: `reports/final/danisman_notu_sft_bias.md`.
