@@ -503,3 +503,11 @@ Qwen3-0.6B ile `SMOKE = True`, T4 GPU. Sayılar yalnızca kodu sınar, raporda k
   Gerçek eğitim de aynı hatayla duracaktı; yerel deneme bunu göremedi çünkü küçük test modelinin şablonu zaten
   eğitim işaretleri içeriyordu.
 - `drive.mount` varsayılan 2 dakikalık bekleme izin penceresinde doldu; 10 dakikaya çıkarıldı.
+- Not defteri 04, şablon düzeltmesinden sonra: veri, maske kontrolü ve `trainable_token_indices` hazırlığı geçti;
+  `trainer.train()` ilk adımda rehberin 11. bölümünde anılan hatayla durdu:
+  `AttributeError: 'TrainableTokensWrapper' object has no attribute 'bias'`.
+  Yerelde Qwen3-0.6B-Base ile yeniden üretildi (trl 1.17.1, peft 0.21.2, transformers 5.22.1, CPU, 1 adım).
+  Hata `trl/trainer/utils.py` içindeki `_fused_forward`'dan geliyor: SFTTrainer her adımda kaybı birleşik LM head
+  yoluyla hesaplıyor ve `lm_head.bias` okuyor. Model `tie_word_embeddings=True` olduğu için `lm_head`, PEFT'in
+  `<|im_end|>` satırını eğitmek için sardığı gömme katmanı; sarmalayıcıda `bias` yok. Bu yol bir ayarla kapatılamıyor.
+  Rehbere uyarak kütüphane sürümleri değiştirilmedi ve kod etrafından dolaşılmadı; danışmana soruldu.
