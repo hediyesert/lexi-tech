@@ -493,3 +493,13 @@ Qwen3-0.6B ile `SMOKE = True`, T4 GPU. Sayılar yalnızca kodu sınar, raporda k
 - Not defteri 02: Colab'da hazır kurulu `torchao` 0.10, PEFT 0.21.2'nin içe aktarılmasını bozdu
   (`ImportError: ... only versions above 0.16.0`). Paket projede kullanılmadığı için kurulum hücresinde kaldırıldı;
   rehberdeki kütüphane sürümleri değişmedi.
+- Not defteri 03 hatasız: S2 alan PPL 9,78 → 9,58, genel PPL 13,95 → 13,97, TurkishMMLU 35,6 (deneme ölçeği).
+- Not defteri 04: `SFTTrainer` "chat template is not training-compatible" hatası verdi. Sebep: Qwen3 **Base**
+  tokenizer'ları (0.6B ve 1.7B) Qwen3 şablonunun eski bir sürümünü taşıyor; TRL 1.17.1 `assistant_only_loss` için
+  yalnızca tanıdığı şablonları eğitim sürümüne çevirebiliyor. Instruct modelin şablonu TRL'nin bildiği sürümle aynı.
+  İki şablon proje verisindeki 4000 örnekte (sistem + soru + cevap, `enable_thinking` açık ve kapalı) karakter
+  karakter aynı metni üretti. Not defteri 04 bu aynılığı kendi verisinde yeniden doğrulayıp şablonu instruct
+  sürümüyle değiştiriyor; 05 birleştirmede S3 tokenizer'ına aynı şablonu yazıyor. Kütüphane sürümleri değişmedi.
+  Gerçek eğitim de aynı hatayla duracaktı; yerel deneme bunu göremedi çünkü küçük test modelinin şablonu zaten
+  eğitim işaretleri içeriyordu.
+- `drive.mount` varsayılan 2 dakikalık bekleme izin penceresinde doldu; 10 dakikaya çıkarıldı.

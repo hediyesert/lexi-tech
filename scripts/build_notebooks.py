@@ -301,9 +301,22 @@ train_ds = Dataset.from_list([to_messages(r) for r in train_rows])
 val_ds = Dataset.from_list([to_messages(r) for r in val_rows])
 print(len(train_ds), len(val_ds))
 """),
-md("### Chat template kontrolü\nSıra: sistem, soru, `<|im_start|>assistant`, boş `<think></think>`, cevap, `<|im_end|>`."),
+md("### Chat template kontrolü\nSıra: sistem, soru, `<|im_start|>assistant`, boş `<think></think>`, cevap, `<|im_end|>`.\n\n"
+   "Base tokenizer'ı Qwen3 şablonunun eski bir sürümünü taşır; TRL 1.17.1 bunu tanımadığı için `assistant_only_loss` "
+   "hata verir. Instruct modelin şablonu TRL'nin bildiği sürümdür ve düz metin mesajlarda aynı metni üretir "
+   "(proje verisindeki 4000 örnekte karakter karakter aynı). Hücre aynılığı burada da doğrular, sonra şablonu değiştirir."),
 code("""
 tok = AutoTokenizer.from_pretrained(S2_PATH)
+inst_tok = AutoTokenizer.from_pretrained(INSTRUCT)
+if tok.chat_template != inst_tok.chat_template:
+    check = [r['messages'] for r in train_ds] + [r['messages'] for r in val_ds]
+    for msgs in check:
+        for kw in ({}, {'enable_thinking': False}):
+            assert tok.apply_chat_template(msgs, tokenize=False, **kw) == inst_tok.apply_chat_template(msgs, tokenize=False, **kw)
+            assert (tok.apply_chat_template(msgs[:2], tokenize=False, add_generation_prompt=True, **kw)
+                    == inst_tok.apply_chat_template(msgs[:2], tokenize=False, add_generation_prompt=True, **kw))
+    tok.chat_template = inst_tok.chat_template
+    print('Şablon instruct sürümüyle değiştirildi;', len(check), 'örnekte çıktı aynı.')
 print(tok.apply_chat_template(train_ds[0]['messages'], tokenize=False))
 """),
 code("""
@@ -385,6 +398,7 @@ from peft import PeftModel
 S2_PATH, S3_PATH = MODELS / 'domain_base_v1.0', MODELS / 'domain_assistant_v1.0'
 if not S3_PATH.exists():
     tok = AutoTokenizer.from_pretrained(S2_PATH)
+    tok.chat_template = AutoTokenizer.from_pretrained(INSTRUCT).chat_template   # SFT'de kullanılan şablon (04'e bakın)
     base = AutoModelForCausalLM.from_pretrained(S2_PATH, dtype=torch.float16)
     merged = PeftModel.from_pretrained(base, str(MODELS / 'sft_adapter')).merge_and_unload()
     im_end = tok.convert_tokens_to_ids('<|im_end|>')
