@@ -13,7 +13,7 @@ asistan bu adımları doldurmaz.
 | Adım 1: elle yazılmış ≥50 soru | `eval/kendi_sorularim_v1.0.csv` → `scripts/qc_manual_questions.py import-own` | Tamam: 68 soru sizin, referanslar onaylı | – |
 | Adım 2: S0 PPL, TurkishMMLU, S1 cevapları | `notebooks/01_hazir_modeller.ipynb` | Tamam (24.12): alan PPL 6,55, genel PPL 8,88, TurkishMMLU S0 47,2 / S1 44,7; S1 229 cevap, 36 durdu (experiments.md 29) | Colab |
 | Adım 3–4: CPT verisi ve eğitimi | `notebooks/02_cpt.ipynb` | Tamam (24.12): 1,29M alan + 0,15M genel token, 88 adım, 31 dk; doğrulama loss 1,946 → 1,839 (experiments.md 30) | Colab |
-| Adım 5: Domain Base, S2 ölçümü | `notebooks/03_domain_base.ipynb` | Bekliyor | Siz (Colab) |
+| Adım 5: Domain Base, S2 ölçümü | `notebooks/03_domain_base.ipynb` | Tamam (24.12): alan PPL 6,55 → 5,58, genel PPL 8,88 → 9,00, TurkishMMLU 47,2 → 46,9 (experiments.md 31) | Colab |
 | Adım 6: SFT (+ `<|im_end|>` satırı, rehberin 23.12 sürümü) | `notebooks/04_sft.ipynb` | Bekliyor | Siz (Colab) |
 | Adım 7: Domain Assistant, merge kontrolü, durma sayımı, S3 cevapları | `notebooks/05_domain_assistant.ipynb` | Bekliyor | Siz (Colab) |
 | Teslim öncesi 14 soru | `reports/final/TESLIM_KONTROL.md` | Soru başına durum | – |

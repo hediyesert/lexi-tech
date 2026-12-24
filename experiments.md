@@ -580,3 +580,21 @@ Sonuçlar Drive'da `bitirme/eval/sonuclar.json` ve `cevaplar_S1.jsonl`; not deft
 - Doğrulama loss'u her ölçümde düştü ve sonda düzleşti; eğitim loss'u doğrulamanın altına inmedi.
   Ezberleme işareti yok. Düşüş küçük (1,946 → 1,839) çünkü veri tek epoch ve ~1,4M token.
 - Alan perplexity'si üzerindeki etki not defteri 03'te merge edilmiş S2 ile ölçülecek.
+
+## 31. Gerçek Çalıştırma: Not Defteri 03, S2 Ölçümü (24.12.2026)
+
+CPT adaptörü S0 ile birleştirildi, `bitirme/models/domain_base_v1.0` olarak kaydedildi; ölçümler bu birleşik
+modelle yapıldı (adaptörlü model değil).
+
+| Ölçüm | S0 | S2 | Değişim |
+|---|---|---|---|
+| Alan perplexity (TCK) | 6,546 | **5,584** | %14,7 düştü |
+| Genel perplexity | 8,879 | 9,001 | %1,4 arttı |
+| TurkishMMLU (5-shot) | 47,2 | 46,9 | −0,3 puan |
+
+- TurkishMMLU dersleri, S0 / S2: biyoloji 42 / 44, kimya 44 / 43, coğrafya 59 / 54, tarih 48 / 47,
+  matematik 31 / 33, felsefe 69 / 65, fizik 38 / 42, din kültürü 56 / 56, Türk dili ve edebiyatı 38 / 38.
+- CPT alan metninde modeli belirgin biçimde iyileştirdi; genel Türkçede kayıp küçük. %10 genel veri karışımı
+  (replay) unutmayı sınırlamış görünüyor. TurkishMMLU'daki 0,3 puanlık fark gürültü
+  düzeyinde; bu tek ölçümle kayıp ya da kazanç denemez.
+- Sınır: alan perplexity'si yalnızca TCK test metniyle ölçülüyor (rehberdeki tanım).
