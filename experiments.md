@@ -543,3 +543,22 @@ Qwen3-0.6B ile `SMOKE = True`, T4 GPU. Sayılar yalnızca kodu sınar, raporda k
   0,5'i geçen örnek 0/30. Yani satır öğreniliyor, ama 100 örnek ve 14 adım durmayı öğretmeye yetmiyor.
   Gerçek eğitimde (1.7B, bütün veri, 2 epoch) not defteri 05'teki 100 soruluk durma sayımı belirleyici olacak;
   orada da düşük çıkarsa rehberin 15. bölümündeki tabloya bakılacak.
+
+## 29. Gerçek Çalıştırma: Not Defteri 01 (24.12.2026)
+
+`SMOKE = False`, T4 GPU; S0 Qwen/Qwen3-1.7B-Base, S1 Qwen/Qwen3-1.7B, değerlendirme seti v1.0 (229 soru).
+Sonuçlar Drive'da `bitirme/eval/sonuclar.json` ve `cevaplar_S1.jsonl`; not defteri 05'ten sonra depoya kopyalanacak.
+
+| Ölçüm | S0 | S1 |
+|---|---|---|
+| Alan perplexity | 6,55 (mean_loss 1,8788) | – |
+| Genel perplexity | 8,88 (mean_loss 2,18369, 1.058 blok) | – |
+| TurkishMMLU (5-shot) | 47,2 | 44,7 |
+
+- TurkishMMLU dersleri, S0 / S1: biyoloji 42 / 40, kimya 44 / 39, coğrafya 59 / 48, tarih 48 / 40,
+  matematik 31 / 35, felsefe 69 / 60, fizik 38 / 35, din kültürü 56 / 64, Türk dili ve edebiyatı 38 / 41.
+- S1, 229 sorunun hepsini cevapladı; **yalnızca 36'sı (%15,7) `<|im_end|>` ile durdu**, kalanı 512 token'da kesildi.
+  Örneklere bakıldı: kesilen cevaplar ilk cümlelerde soruyu cevaplıyor, sonra greedy çözümlemede aynı ifadeyi
+  tekrar eden bir döngüye giriyor (ör. "hakimin onayını alması için" tekrar tekrar). Bu, rehberin sabitlediği
+  ayarlarda (`do_sample=False`, 512 token) hazır modelin davranışı; ayar S1 ve S3 için aynı kalacak, değiştirilmedi.
+  Puanlamada kesilen cevaplar olduğu gibi değerlendirilecek; S3'ün durma oranı aynı ölçüyle karşılaştırılacak.

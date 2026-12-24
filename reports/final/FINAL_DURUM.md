@@ -11,7 +11,7 @@ asistan bu adımları doldurmaz.
 | Hazırlık: küçük deneme (0.6B, 50 doküman, 100 örnek) | Not defterlerinde `SMOKE = True` | Bekliyor (Colab oturumu) | Siz + asistan |
 | Adım 1: değerlendirme seti | `scripts/21_build_eval_set.py`, `eval/eval_v1.0.jsonl`, `EVAL_CARD.md` | 229 soru (161 test + 68 elle), sızıntı temiz, kesinleşti | – |
 | Adım 1: elle yazılmış ≥50 soru | `eval/kendi_sorularim_v1.0.csv` → `scripts/qc_manual_questions.py import-own` | Tamam: 68 soru sizin, referanslar onaylı | – |
-| Adım 2: S0 PPL, TurkishMMLU, S1 cevapları | `notebooks/01_hazir_modeller.ipynb` | Bekliyor | Siz (Colab) |
+| Adım 2: S0 PPL, TurkishMMLU, S1 cevapları | `notebooks/01_hazir_modeller.ipynb` | Tamam (24.12): alan PPL 6,55, genel PPL 8,88, TurkishMMLU S0 47,2 / S1 44,7; S1 229 cevap, 36 durdu (experiments.md 29) | Colab |
 | Adım 3–4: CPT verisi ve eğitimi | `notebooks/02_cpt.ipynb` | Bekliyor | Siz (Colab) |
 | Adım 5: Domain Base, S2 ölçümü | `notebooks/03_domain_base.ipynb` | Bekliyor | Siz (Colab) |
 | Adım 6: SFT (+ `<|im_end|>` satırı, rehberin 23.12 sürümü) | `notebooks/04_sft.ipynb` | Bekliyor | Siz (Colab) |
