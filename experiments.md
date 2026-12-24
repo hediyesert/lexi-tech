@@ -525,3 +525,21 @@ yasaklamıyor. Sürümler aynı kalarak çözüldü:
   yolundaki loss 3,47297 (fark parçalı hesaptan gelen yuvarlama). 3 adım eğitim hatasız tamamlandı, loss
   3,68 → 2,82; `<|im_end|>` satırının eğitilen kopyası değişti.
 - Danışmana bilgi notu: `reports/final/danisman_notu_sft_bias.md`.
+
+## 28. Colab Küçük Deneme: Not Defteri 04 ve 05 (24.12.2026)
+
+Qwen3-0.6B ile `SMOKE = True`, T4 GPU. Sayılar yalnızca kodu sınar, raporda kullanılmaz.
+
+- Not defteri 04: `lm_head.bias = None` düzeltmesi Colab'da da çalıştı; SFT 14 adım / 2 epoch hatasız bitti.
+  Doğrulama loss'u 2,684 → 2,571 → 2,553. Cevap maskesi 132 token'ın 66'sını loss'a alıyor.
+- Checkpoint'ten devam testi (rehber Hafta 1): çalışma zamanı silindi, `checkpoint-10` ve `checkpoint-14` elle
+  silindi, `RESUME = True` ile yeniden çalıştırıldı. Eğitim `checkpoint-5`'ten devam edip 14. adımda bitti;
+  doğrulama loss'u ilk çalıştırmayla aynı (10. adım 2,5705 / 2,5706; 14. adım 2,5525 / 2,5525).
+- Not defteri 05 hatasız: birleştirmeden sonra gömme matrisinde yalnızca 151645 (`<|im_end|>`) satırı değişti.
+  S3 TurkishMMLU 36,1 (deneme ölçeği).
+- **Durma:** duman testinde 0/5, validation durma sayımında 0/10, değerlendirme cevaplarında 0/10 cevap
+  `<|im_end|>` ile durdu. Teşhis için geçici bir hücrede (depoya girmedi) 30 train örneğinde, cevabın hemen
+  sonunda `<|im_end|>` olasılığı ölçüldü: S2 medyan 5,1×10⁻⁹, S3 medyan 4,3×10⁻⁵ (yaklaşık 8.500 kat artış),
+  0,5'i geçen örnek 0/30. Yani satır öğreniliyor, ama 100 örnek ve 14 adım durmayı öğretmeye yetmiyor.
+  Gerçek eğitimde (1.7B, bütün veri, 2 epoch) not defteri 05'teki 100 soruluk durma sayımı belirleyici olacak;
+  orada da düşük çıkarsa rehberin 15. bölümündeki tabloya bakılacak.
