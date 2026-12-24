@@ -569,7 +569,7 @@ Sonuçlar Drive'da `bitirme/eval/sonuclar.json` ve `cevaplar_S1.jsonl`; not deft
 1.024 token'lık paketler, etkin batch 16. Adaptör Drive'da `bitirme/models/cpt_adapter`, eğri `models/cpt_loss.png`.
 
 - Veri: 738 alan belgesi, **1.294.534 alan token'ı + 145.070 genel token** (genel payı %10,08); doğrulama 33 belge.
-  Rehberin beklediği ~1,44M + ~0,16M'ye göre biraz az, çünkü sayım Qwen3 tokenizer'ı ile yapıldı.
+  Önceki tahmin (~1,44M + ~0,16M) bundan biraz yüksekti; gerçek sayı not defterinin kendi sayımıdır.
 - 88 adım, **31,2 dakika**, tek oturumda bitti (checkpoint'ten devam gerekmedi).
 
 | Adım | 8 | 16 | 24 | 32 | 40 | 48 | 56 | 64 | 72 | 80 | 88 |
