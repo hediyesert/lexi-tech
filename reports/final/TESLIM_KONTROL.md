@@ -1,7 +1,7 @@
 # Teslimden önce kendimize soruyoruz (Final Rehberi, 22. bölüm)
 
 Her soru için cevabın nereden geldiği ve şu anki durumu. "Bekliyor" satırları Colab eğitimi veya sizin işiniz
-bitince doldurulur; değerler uydurulmaz. Son güncelleme: 23.12.2026.
+bitince doldurulur; değerler uydurulmaz. Son güncelleme: 25.12.2026.
 
 | # | Soru | Cevabın kaynağı | Durum |
 |---|---|---|---|
