@@ -621,3 +621,20 @@ modelle yapıldı (adaptörlü model değil).
   süresi yaklaşık 38 dakika (356 adım 30,5 dk'da).
 - Drive'da yer açmak için `bitirme/deneme` (küçük deneme çıktıları, raporda kullanılmıyor) kullanıcının onayıyla
   kalıcı olarak silindi.
+
+## 33. Gerçek Çalıştırma: Not Defteri 05, S3 (25.12.2026)
+
+S2 + `sft_adapter` birleştirildi, `bitirme/models/domain_assistant_v1.0` olarak kaydedildi; `generation_config.eos_token_id`
+`<|im_end|>` (151645).
+
+- Merge kontrolü geçti: gömme matrisinde yalnızca 151645 satırı değişti, `lm_head` giriş gömmesiyle aynı matris.
+- Duman testi (5 değerlendirme sorusu): 5/5 cevap `<|im_end|>` ile durdu, 43–89 token. (Küçük denemede 0/5.)
+- **Durma sayımı (100 validation sorusu): 79/100 kendiliğinden durdu.** Rehber 15. bölümdeki "bütün cevaplar 512'de
+  kesiliyor" sorunu yok; `<|im_end|>` satırının eğitimi işe yaradı. Kalan 21 cevap 512 token'da kesildi.
+- Değerlendirme cevapları (229 soru, S1 ile aynı ayarlar): **171/229 (%74,7) durdu**; S1'de 36/229 (%15,7).
+- TurkishMMLU (5-shot): **S3 46,1** (S0 47,2, S1 44,7, S2 46,9). Dersler: biyoloji 39, kimya 41, coğrafya 51, tarih 45,
+  matematik 35, felsefe 67, fizik 44, din kültürü 54, Türk dili ve edebiyatı 39.
+- Oturum olayı: ilk çalıştırmada Drive izni 10 dk'yı geçince bağlama hata verdi, yeniden çalıştırıldı. Cevaplar
+  yazıldıktan sonra (20:53) uygulama yeniden başladı ve çalışma zamanı kapandı; yeniden çalıştırmada birleştirme ve
+  bütün cevaplar atlandı (`0 yeni; 229 / 229`), yalnızca TurkishMMLU baştan ölçüldü.
+- Cevapların içeriği puanlanmadı; puanlama kör tabloda proje sahibi tarafından yapılacak.
