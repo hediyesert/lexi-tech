@@ -1,0 +1,15 @@
+{
+  "sure_dakika_bu_oturum": 31.2,
+  "adim": 88,
+  "son_egitim_loss": 1.8603885650634766,
+  "son_dogrulama_loss": 1.8386062383651733,
+  "eval_steps": 8,
+  "domain_docs": 738,
+  "domain_docs_available": 738,
+  "domain_tokens": 1294534,
+  "general_docs": 51,
+  "general_tokens": 145070,
+  "general_share": 0.1008,
+  "validation_docs": 33,
+  "tokenizer": "Qwen/Qwen3-1.7B-Base"
+}

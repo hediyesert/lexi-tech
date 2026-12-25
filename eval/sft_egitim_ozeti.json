@@ -1,0 +1,10 @@
+{
+  "sure_dakika_bu_oturum": 0.2,
+  "adim": 446,
+  "secilen_checkpoint": "/content/drive/MyDrive/bitirme/models/sft_run/checkpoint-446",
+  "en_iyi_dogrulama_loss": 1.5714895725250244,
+  "ornek_train": 3568,
+  "ornek_validation": 216,
+  "egitilen_parametre": 17434624,
+  "im_end_satiri_egitildi": true
+}

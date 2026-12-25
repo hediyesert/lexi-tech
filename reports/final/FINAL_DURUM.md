@@ -17,7 +17,7 @@ asistan bu adımları doldurmaz.
 | Adım 6: SFT (+ `<|im_end|>` satırı, rehberin 23.12 sürümü) | `notebooks/04_sft.ipynb` | Tamam (25.12): 446 adım, seçilen checkpoint-446, doğrulama loss 1,829 → 1,5715, 17.434.624 parametre (experiments.md 32) | Colab |
 | Adım 7: Domain Assistant, merge kontrolü, durma sayımı, S3 cevapları | `notebooks/05_domain_assistant.ipynb` | Tamam (25.12): merge kontrolü geçti, durma 79/100, S3 229 cevap (171 durdu), TurkishMMLU 46,1 (experiments.md 33) | Colab |
 | Teslim öncesi 14 soru | `reports/final/TESLIM_KONTROL.md` | Soru başına durum | – |
-| Adım 8: kör puanlama tablosu | `scripts/22_build_scoring_sheet.py` | Hazır, cevap bekliyor | – |
+| Adım 8: kör puanlama tablosu | `scripts/22_build_scoring_sheet.py` | Tamam (25.12): `eval/puanlama.csv` 458 satır, `eval/anahtar.csv` | – |
 | Adım 8: kalibrasyon ve puanlama (tek kişi: iki turlu kendi kendine kalibrasyon, sapma) | `eval/puanlama_dolu.csv` | Bekliyor | Siz |
 | Adım 9: tablolar, bootstrap | `scripts/23_analyze_results.py` → `reports/final/sonuc_tablolari.md` | Hazır, puan bekliyor | – |
 | Adım 9: hata analizi (≥30 cevap) | `eval/hata_analizi.csv` (hata türü sütunları boş üretilir) | Bekliyor | Siz |

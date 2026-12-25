@@ -1,0 +1,92 @@
+{
+  "S0_alan_ppl": 6.546,
+  "S0_genel_ppl": 8.879,
+  "S0_ppl_ayrinti": {
+    "alan": {
+      "ppl": 6.5459397957712575,
+      "mean_loss": 1.8788449789348403,
+      "blocks": 95
+    },
+    "genel": {
+      "ppl": 8.87904343799142,
+      "mean_loss": 2.1836938302548488,
+      "blocks": 1058
+    }
+  },
+  "S0_turkishmmlu": 47.22,
+  "S0_turkishmmlu_dersler": {
+    "turkishmmlu_biology": 42.0,
+    "turkishmmlu_chemistry": 44.0,
+    "turkishmmlu_geography": 59.0,
+    "turkishmmlu_history": 48.0,
+    "turkishmmlu_mathematics": 31.0,
+    "turkishmmlu_philosophy": 69.0,
+    "turkishmmlu_physics": 38.0,
+    "turkishmmlu_religion_and_ethics": 56.0,
+    "turkishmmlu_turkish_language_and_literature": 38.0
+  },
+  "S1_turkishmmlu": 44.67,
+  "S1_turkishmmlu_dersler": {
+    "turkishmmlu_biology": 40.0,
+    "turkishmmlu_chemistry": 39.0,
+    "turkishmmlu_geography": 48.0,
+    "turkishmmlu_history": 40.0,
+    "turkishmmlu_mathematics": 35.0,
+    "turkishmmlu_philosophy": 60.0,
+    "turkishmmlu_physics": 35.0,
+    "turkishmmlu_religion_and_ethics": 64.0,
+    "turkishmmlu_turkish_language_and_literature": 41.0
+  },
+  "S2_alan_ppl": 5.584,
+  "S2_genel_ppl": 9.001,
+  "S2_ppl_ayrinti": {
+    "alan": {
+      "ppl": 5.5838046605840335,
+      "mean_loss": 1.7198703828610873,
+      "blocks": 95
+    },
+    "genel": {
+      "ppl": 9.000836454120773,
+      "mean_loss": 2.1973175123643784,
+      "blocks": 1058
+    }
+  },
+  "S2_turkishmmlu": 46.89,
+  "S2_turkishmmlu_dersler": {
+    "turkishmmlu_biology": 44.0,
+    "turkishmmlu_chemistry": 43.0,
+    "turkishmmlu_geography": 54.0,
+    "turkishmmlu_history": 47.0,
+    "turkishmmlu_mathematics": 33.0,
+    "turkishmmlu_philosophy": 65.0,
+    "turkishmmlu_physics": 42.0,
+    "turkishmmlu_religion_and_ethics": 56.0,
+    "turkishmmlu_turkish_language_and_literature": 38.0
+  },
+  "S3_merge_kontrolu": {
+    "degisen_satirlar": [
+      151645
+    ],
+    "im_end": 151645,
+    "tie_word_embeddings": true,
+    "lm_head_ayni_matris": true,
+    "eos": 151645
+  },
+  "S3_validation_durma": {
+    "soru": 100,
+    "im_end_ile_duran": 79,
+    "ortalama_token": 184.58
+  },
+  "S3_turkishmmlu": 46.11,
+  "S3_turkishmmlu_dersler": {
+    "turkishmmlu_biology": 39.0,
+    "turkishmmlu_chemistry": 41.0,
+    "turkishmmlu_geography": 51.0,
+    "turkishmmlu_history": 45.0,
+    "turkishmmlu_mathematics": 35.0,
+    "turkishmmlu_philosophy": 67.0,
+    "turkishmmlu_physics": 44.0,
+    "turkishmmlu_religion_and_ethics": 54.0,
+    "turkishmmlu_turkish_language_and_literature": 39.0
+  }
+}

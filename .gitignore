@@ -63,3 +63,6 @@ data/deduplicated/*
 /archive/reports_v0.9/quality/instruction_manual_review_200_v0.9_backup.csv
 /archive/reports_v0.9/quality/instruction_reference_mismatches_v0.9.csv
 /logs/
+
+# Genel metin (Vikipedi) örneği: not defteri 01 yeniden üretir
+/eval/genel_test.jsonl

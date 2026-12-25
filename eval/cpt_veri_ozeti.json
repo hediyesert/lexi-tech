@@ -1,0 +1,10 @@
+{
+  "domain_docs": 738,
+  "domain_docs_available": 738,
+  "domain_tokens": 1294534,
+  "general_docs": 51,
+  "general_tokens": 145070,
+  "general_share": 0.1008,
+  "validation_docs": 33,
+  "tokenizer": "Qwen/Qwen3-1.7B-Base"
+}
