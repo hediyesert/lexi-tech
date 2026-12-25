@@ -599,19 +599,25 @@ modelle yapıldı (adaptörlü model değil).
   düzeyinde; bu tek ölçümle kayıp ya da kazanç denemez.
 - Sınır: alan perplexity'si yalnızca TCK test metniyle ölçülüyor (rehberdeki tanım).
 
-## 32. Gerçek Çalıştırma: Not Defteri 04, SFT — yarıda kaldı (24.12.2026)
+## 32. Gerçek Çalıştırma: Not Defteri 04, SFT (24–25.12.2026)
 
 `SMOKE = False`, T4 GPU, başlangıç S2. Veri 3.568 train / 216 validation. Kontroller geçti: eğitilen parametre
 17.434.624 (rehberle aynı), `lm_head.bias = None` verildi, cevap maskesi 132 token'ın 66'sı. 446 adım (2 epoch).
 
-| Adım | 50 | 100 | 150 | 200 | 250 | 300 | 350 |
-|---|---|---|---|---|---|---|---|
-| Eğitim loss | 1,802 | 1,623 | 1,580 | 1,531 | 1,422 | 1,400 | 1,372 |
-| Doğrulama loss | 1,829 | 1,672 | 1,605 | 1,581 | 1,585 | 1,580 | 1,574 |
+| Adım | 50 | 100 | 150 | 200 | 250 | 300 | 350 | 400 | 446 |
+|---|---|---|---|---|---|---|---|---|---|
+| Eğitim loss | 1,802 | 1,623 | 1,580 | 1,531 | 1,422 | 1,400 | 1,372 | – | – |
+| Doğrulama loss | 1,829 | 1,672 | 1,605 | 1,581 | 1,585 | 1,580 | 1,574 | 1,572 | 1,5715 |
 
-- Doğrulama loss'u ilk epoch'ta düştü, ikinci epoch'ta 1,58 civarında düzleşti; eğitim loss'u düşmeye devam
-  ediyor. Ezberleme başlangıcı olabilir; en iyi checkpoint seçimi bunu dengeleyecek, eğri tamamlanınca bakılacak.
-- 356. adımda (30,5 dk) Colab oturumu koptu. `checkpoint-350` Drive'a kaydedilmişti (22:41). Yeniden bağlanırken
-  Colab "kullanım sınırları nedeniyle GPU'ya bağlanamazsınız" dedi (ücretsiz GPU kotası doldu).
-- Devam: kota açılınca not defteri 04, `RESUME = True` ile çalıştırılacak; eğitim 350. adımdan sürecek.
-- Drive'da 1,69 GB boş yer kaldı. Not defteri 05'in kaydedeceği birleşik S3 (~3,2 GB) sığmaz; önce yer açılmalı.
+- Seçilen checkpoint `checkpoint-446` (en düşük doğrulama loss'u 1,5715). Doğrulama loss'u ilk epoch'ta belirgin
+  düştü, ikinci epoch'ta çok az düşerek düzleşti; yükselmedi. Eğitim loss'u ikinci epoch'ta doğrulamanın altına
+  indi (1,37'ye karşı 1,57): model eğitim örneklerine daha iyi uyuyor ama doğrulamada kötüleşme yok, yani
+  belirgin ezberleme yok. 400 ve 446. adımların eğitim loss'ları tarayıcıda görülemedi (eğri `models/sft_loss.png`).
+- Oturum olayı: 24.12 22:42'de tarayıcının Colab bağlantısı 356. adımda koptu. Yeniden bağlanırken Colab ücretsiz GPU
+  kotasının dolduğunu söyledi. Eski çalışma zamanı ise arka planda eğitimi bitirmiş ve `checkpoint-400`,
+  `checkpoint-446` ve `sft_adapter`'ı Drive'a kaydetmiş. 25.12'de `RESUME = True` ile yeniden çalıştırılınca
+  Trainer en son checkpoint'i (446) buldu, adım atmadan bitirdi ve en iyi checkpoint'i yükleyip `sft_adapter`'a
+  yeniden yazdı. `sft_egitim_ozeti.json`'daki `sure_dakika_bu_oturum: 0.2` bu ikinci oturumdur; asıl eğitim
+  süresi yaklaşık 38 dakika (356 adım 30,5 dk'da).
+- Drive'da yer açmak için `bitirme/deneme` (küçük deneme çıktıları, raporda kullanılmıyor) kullanıcının onayıyla
+  kalıcı olarak silindi.
