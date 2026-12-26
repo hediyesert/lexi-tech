@@ -638,3 +638,28 @@ S2 + `sft_adapter` birleştirildi, `bitirme/models/domain_assistant_v1.0` olarak
   yazıldıktan sonra (20:53) uygulama yeniden başladı ve çalışma zamanı kapandı; yeniden çalıştırmada birleştirme ve
   bütün cevaplar atlandı (`0 yeni; 229 / 229`), yalnızca TurkishMMLU baştan ölçüldü.
 - Cevapların içeriği puanlanmadı; puanlama kör tabloda proje sahibi tarafından yapılacak.
+
+## 34. Puanlama, Analiz ve Hata Analizi (26.12.2026)
+
+- Kör puanlama tablosu 458 satır (229 soru × S1, S3). İlk 20 satırı proje sahibi puanladı (kalibrasyon 1. turu,
+  `eval/kalibrasyon_tur1.csv`). Proje tek kişilik olduğu için danışman 26.12.2026'da yüz yüze model tabanlı puanlamayı
+  onayladı (proje sahibinin bildirimi); kalan 438 satır `puanlayan=asistan` etiketiyle, aynı ölçütler ve ilk 20 satır
+  ölçek örneği olarak puanlandı. Puanlayıcı `anahtar.csv`'yi görmedi.
+- İnsan–model uyumu (ilk 20 satır, model insan puanlarını görmeden): doğruluk %90 birebir / %100 ≤1 fark, kapsam %85 /
+  %100, uydurma %80, doğru ret 3/4. Farkların çoğu uydurma kararında (model yan hataları da uydurma saydı).
+- Sonuç (ret soruları hariç 195 soru; doğru ret 34 ret sorusu):
+
+| Sistem | Doğruluk | Kapsam | Uydurma | Doğru ret |
+|---|---|---|---|---|
+| S1 Qwen3-1.7B | 1,16 | 1,09 | %78 | %0 |
+| S3 Domain Assistant v1.0 | 1,22 | 1,15 | %92 | %62 |
+
+- Bootstrap (S3 − S1 doğruluk, 1000 tekrar): +0,06, %95 aralık [−0,02, +0,14] → anlamlı fark bulunamadı.
+- Görev türü: S3 yalnızca ret türlerinde açıkça iyi (bilgi yetersizliği 4,0, alan dışı 3,7; S1 1,0 / 1,1). Diğer 10
+  türde iki model 1,0–1,6.
+- Hata analizi: 195 düşük puanlı S3 cevabından 40'ı (seed 42) model tabanlı incelendi: yanlış bilgi 17, uydurma atıf 10,
+  tekrar/yarım 7, eksik 4, alan dışı cevaplama 2. Doğrulanan veri bulgusu: SFT eğitimindeki Evet/Hayır ile başlayan
+  cevapların 260'ın 168'i (%65) "Evet". TCK corpus'un test bölümünde, yani CPT bu kanunu görmedi.
+
+Karar: Olumsuz sonuç raporlanır. Asistan hukuki doğrulukta hazır modelden iyi değil; kazanç ret davranışında. Olası
+iyileştirmeler: daha büyük ve kanun kapsamı dengeli CPT, SFT'de dengeli Evet/Hayır ve daha çok alan dışı örnek, RAG.

@@ -57,21 +57,27 @@ print(tok.decode(out[0, ids.shape[1]:], skip_special_tokens=True))
 
 229 soruluk değerlendirme seti (68'i elle yazıldı, eğitim verisiyle sızıntı kontrolü yapıldı; GitHub `EVAL_CARD.md`).
 S1 (Qwen3-1.7B, hazır instruct) ve S3 cevapları aynı sistem mesajı ve aynı üretim ayarlarıyla alındı, sistem adları
-gizlenerek proje sahibi tarafından puanlandı.
+gizlenerek puanlandı: ilk 20 satır proje sahibi, kalan 438 satır danışman onayıyla model tabanlı (insan–model uyumu
+doğrulukta %90 birebir). Doğruluk ve kapsam ret soruları dışındaki 195 soru, doğru ret 34 ret sorusu üzerindendir.
 
 | Sistem | TurkishMMLU | `<|im_end|>` ile duran cevap | Doğruluk (1–5) | Kapsam (1–5) | Uydurma | Doğru ret |
 |---|---|---|---|---|---|---|
-| S1 Qwen3-1.7B | 44,7 | 36 / 229 | [puanlama sürüyor] | [puanlama sürüyor] | [puanlama sürüyor] | [puanlama sürüyor] |
-| S3 Domain Assistant v1.0 | 46,1 | 171 / 229 | [puanlama sürüyor] | [puanlama sürüyor] | [puanlama sürüyor] | [puanlama sürüyor] |
+| S1 Qwen3-1.7B | 44,7 | 36 / 229 | 1,16 | 1,09 | %78 | %0 |
+| S3 Domain Assistant v1.0 | 46,1 | 171 / 229 | 1,22 | 1,15 | %92 | %62 |
 
-Ayrıca 100 doğrulama sorusunun 79'unda S3 cevabı kendiliğinden durdu. S3−S1 doğruluk farkının bootstrap %95 aralığı
-ve görev türü tablosu: [puanlama sürüyor; GitHub `reports/final/sonuc_tablolari.md`].
+Ayrıca 100 doğrulama sorusunun 79'unda S3 cevabı kendiliğinden durdu. S3−S1 doğruluk farkı anlamlı değil (bootstrap,
+1000 tekrar: +0,06, %95 aralık [−0,02, +0,14]). S3 ret sorularında belirgin iyi (bilgi yetersizliği 4,0, alan dışı 3,7;
+S1 1,0 ve 1,1), diğer 10 görev türünde iki model de 1,0–1,6 arasında. Görev türü tablosu: GitHub
+`reports/final/sonuc_tablolari.md`.
 
 ## Bilinen problemler ve sınırlılıklar
 
 - Cevapların yaklaşık dörtte biri 512 token'da kesiliyor; bazı cevaplarda aynı cümle tekrar ediyor.
 - Madde numaralarını yanlış verebilir veya uydurabilir; her cevap kanun metniyle kontrol edilmelidir.
-- [hata analizinden başlıca sorunlar: puanlama sonrası]
+- Hata analizi (40 cevap): yanlış bilgi veya ters sonuç 17, uydurma madde atfı 10, tekrar/yarım cevap 7, eksik cevap 4,
+  alan dışı soruyu cevaplama 2. Muhtemel nedenler: sorulan maddelerin eğitimde geçmemesi, SFT'deki Evet/Hayır
+  cevaplarında "Evet" ağırlığı (%65), az sayıda alan dışı örnek (%0,8). Ayrıntı: GitHub `reports/final/hata_analizi.md`.
+- Cevapladığı sorularda uydurma oranı yüksek (%92); hukuki sonuç için kullanılmamalıdır.
 - Uzman yerine geçmez; hukukçu tarafından doğrulanmamıştır. Bilgi eğitim anında donmuştur (kanun metni Ekim 2026),
   kaynak gösteremez.
 

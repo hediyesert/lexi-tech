@@ -18,9 +18,9 @@ asistan bu adımları doldurmaz.
 | Adım 7: Domain Assistant, merge kontrolü, durma sayımı, S3 cevapları | `notebooks/05_domain_assistant.ipynb` | Tamam (25.12): merge kontrolü geçti, durma 79/100, S3 229 cevap (171 durdu), TurkishMMLU 46,1 (experiments.md 33) | Colab |
 | Teslim öncesi 14 soru | `reports/final/TESLIM_KONTROL.md` | Soru başına durum | – |
 | Adım 8: kör puanlama tablosu | `scripts/22_build_scoring_sheet.py` | Tamam (25.12): `eval/puanlama.csv` 458 satır, `eval/anahtar.csv` | – |
-| Adım 8: kalibrasyon ve puanlama (tek kişi: iki turlu kendi kendine kalibrasyon, sapma) | `eval/puanlama_dolu.csv` | Bekliyor | Siz |
-| Adım 9: tablolar, bootstrap | `scripts/23_analyze_results.py` → `reports/final/sonuc_tablolari.md` | Hazır, puan bekliyor | – |
-| Adım 9: hata analizi (≥30 cevap) | `eval/hata_analizi.csv` (hata türü sütunları boş üretilir) | Bekliyor | Siz |
+| Adım 8: kalibrasyon ve puanlama (tek kişi: iki turlu kendi kendine kalibrasyon, sapma) | `eval/puanlama_dolu.csv` | Tamam (26.12): 20 satır proje sahibi, 438 satır danışman onayıyla model tabanlı; insan–model uyumu `eval/insan_model_uyumu.json` | Siz + asistan (etiketli) |
+| Adım 9: tablolar, bootstrap | `scripts/23_analyze_results.py` → `reports/final/sonuc_tablolari.md` | Tamam (26.12): fark anlamlı değil (+0,06, [−0,02, +0,14]) | – |
+| Adım 9: hata analizi (≥30 cevap) | `eval/hata_analizi.csv`, `reports/final/hata_analizi.md` | Tamam (26.12): 40 cevap, model tabanlı (`inceleyen=asistan`) | Asistan (etiketli) |
 | Model Card'lar | `model_cards/DOMAIN_BASE_CARD.md`, `model_cards/DOMAIN_ASSISTANT_CARD.md` | Taslak | Siz |
 | HF yükleme (gizli) | `notebooks/06_hf_yukleme.ipynb` | Bekliyor | Siz |
 
@@ -32,6 +32,9 @@ asistan bu adımları doldurmaz.
 | Alan PPL metni | test kümesinin ilk 300 dokümanı | 49 chunk (tamamı) | Corpus test kümesi tek kanundur (TCK, 49 chunk). |
 | CPT doğrulama | 300 doküman | 33 chunk (tamamı) | Corpus validation kümesi tek kanundur (Anayasa). |
 | Değerlendirme kökeni | `instruction_test`, `elle_yazildi` | ek olarak `asistan_taslagi` | Asistanın yazdığı 62 soru sete girmedi; elle yazılmış 68 sorunun hepsi sizin. |
+| Puanlama | grup puanlar, ilk 20 satırda grup kalibrasyonu | 20 satır proje sahibi, 438 satır model tabanlı (`puanlayan=asistan`) | Tek kişilik proje; danışman 26.12.2026'da yüz yüze onay verdi. Uyum ilk 20 satırda ölçüldü. |
+| Hata analizi | grup okur ve sınıflar | 40 cevap model tabanlı (`inceleyen=asistan`) | Aynı onay. |
+| SFT `lm_head.bias` hatası | sürüm değiştirme, danışmana bildir | sürüm aynı, tek satırlık kod düzeltmesi | experiments.md 27; danışman notu `danisman_notu_sft_bias.md`. |
 
 Alan PPL'nin tek kanunla (TCK) ölçülmesi sonuçların TCK'ya özgü olabileceği anlamına gelir; raporda yazılmalı.
 

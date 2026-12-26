@@ -55,7 +55,8 @@ TurkishMMLU farkı gürültü düzeyinde).
 ## Bilinen problemler ve sınırlılıklar
 
 - CPT verisi küçük (1,3 milyon token); rehberdeki örnek ölçeğin çok altında.
-- Alan perplexity'si yalnızca corpus'un test bölümüyle (ağırlıklı TCK) ölçüldü.
+- Corpus kanun düzeyinde bölündü: TCK yalnızca test bölümünde, Anayasa doğrulamada; alan perplexity'si TCK ile ölçüldü
+  ve CPT TCK metnini görmedi.
 - Uzman yerine geçmez; hukukçu tarafından doğrulanmamıştır. Bilgi eğitim anında donmuştur (kanun metni Ekim 2026).
 
 ## Lisans

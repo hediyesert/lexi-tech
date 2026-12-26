@@ -4,19 +4,19 @@ Türk hukuku için yapay zekâ destekli hukuk asistanı projesi. Hedef kullanıc
 öğrencileri, avukatlar ve hukuki bilgiye erişmek isteyen vatandaşlardır.
 
 **Durum: final, v1.0.** Qwen3-1.7B-Base üzerine CPT ile Domain Base v1.0 ve SFT ile Domain Assistant v1.0
-eğitildi ve ölçüldü. İnsan puanlaması sürüyor; puan gerektiren sonuçlar ve hata analizi puanlama bitince eklenir.
+eğitildi, ölçüldü, puanlandı ve hata analizi yapıldı.
 Kullanım hakkı onayı tamamlanmadı, modeller gizli depolarda tutulur. Bu proje hukuki danışmanlık sunmaz.
 
 ## Hedef ve mevcut durum
 
 | Hedef | Mevcut durum |
 |---|---|
-| Türk hukuku sorularını cevaplamak | Domain Assistant v1.0 (S3) eğitildi; insan puanlaması sürüyor |
+| Türk hukuku sorularını cevaplamak | Domain Assistant v1.0 (S3) eğitildi; doğruluk düşük (1,2 / 5), hazır modelden anlamlı farkı yok |
 | Kanun ve madde bulmak | 12 kanun, 351 madde bulma örneği |
 | Yargı kararıyla desteklenen analiz | Yok. Corpus'ta karar metni bulunmuyor, karar atıflı kayıtlar elendi |
 | Dilekçe taslağı | Yok |
 | Doğrulanabilir kaynağa dayanmak | Her kaynaklı örnek kanun maddesine bağlı; hukuki doğruluk insanla doğrulanmadı |
-| Uydurma madde ve karar riskini azaltmak | 229 bilgi yetersizliği örneği eğitimde; uydurma oranı puanlamayla ölçülecek |
+| Uydurma madde ve karar riskini azaltmak | Ret davranışı öğrenildi (doğru ret %62, S1 %0), ama cevaplanan sorularda uydurma oranı %92 |
 | Türk hukukunun geniş alanı | 12 temel kanun. Geniş kapsam uzun vadeli hedef |
 
 ## Veri setleri
@@ -49,14 +49,22 @@ Model dosyaları GitHub'a konmaz; eğitim sırasında Google Drive `bitirme/mode
 | Sistem | Alan PPL | Genel PPL | TurkishMMLU | Doğruluk (1–5) | Kapsam (1–5) | Uydurma | Doğru ret |
 |---|---|---|---|---|---|---|---|
 | S0 Qwen3-1.7B-Base | 6,546 | 8,879 | 47,2 | – | – | – | – |
-| S1 Qwen3-1.7B | – | – | 44,7 | [puanlama] | [puanlama] | [puanlama] | [puanlama] |
+| S1 Qwen3-1.7B | – | – | 44,7 | 1,16 | 1,09 | %78 | %0 |
 | S2 Domain Base v1.0 | 5,584 | 9,001 | 46,9 | – | – | – | – |
-| S3 Domain Assistant v1.0 | – | – | 46,1 | [puanlama] | [puanlama] | [puanlama] | [puanlama] |
+| S3 Domain Assistant v1.0 | – | – | 46,1 | 1,22 | 1,15 | %92 | %62 |
 
 CPT alan perplexity'sini %14,7 düşürdü, genel perplexity %1,4 arttı. S3 cevaplarının 171/229'u `<|im_end|>` ile
-kendiliğinden durdu (S1: 36/229). Puan sütunları, görev türü tablosu, bootstrap anlamlılık sonucu ve hata analizi
-`scripts/23_analyze_results.py` ile `reports/final/sonuc_tablolari.md` dosyasına yazılır. Ayrıntılı kayıtlar:
-[experiments.md](experiments.md) 29–33.
+kendiliğinden durdu (S1: 36/229).
+
+**Ana bulgu:** İki asistan da hukuki sorularda çok zayıf (doğruluk 1,2 / 5 civarı). S3−S1 doğruluk farkı anlamlı değil
+(bootstrap, 195 soru: +0,06, %95 aralık [−0,02, +0,14]). S3'ün tek açık kazancı **ret davranışı**: bilgi yetersizliği
+ve alan dışı sorularda doğru ret %62 (S1 %0). Buna karşılık S3'ün uydurma oranı daha yüksek (%92, S1 %78). Görev türü
+tablosu, bootstrap ve hata analizi: [reports/final/sonuc_tablolari.md](reports/final/sonuc_tablolari.md),
+[reports/final/hata_analizi.md](reports/final/hata_analizi.md).
+
+**Puanlama:** ilk 20 satır proje sahibi, kalan 438 satır danışman onayıyla model tabanlı (`puanlayan=asistan`).
+İlk 20 satırda insan–model uyumu: doğrulukta %90 birebir, %100 ≤1 fark. Ayrıntı [EVAL_CARD.md](EVAL_CARD.md).
+Ayrıntılı kayıtlar: [experiments.md](experiments.md) 29–34.
 
 Loss eğrileri: [CPT](reports/final/grafikler/cpt_loss.png), [SFT](reports/final/grafikler/sft_loss.png).
 
@@ -156,4 +164,4 @@ ortamda tutulur. Paylaşım yeri: [belirlenecek].
 - Örnekler otomatik doğrulandı, hukukçu onayı yoktur.
 - Domain Corpus küçüktür (1,3 milyon token) ve yalnızca kanun metni içerir.
 - S3 cevaplarının yaklaşık dörtte biri 512 token'da kesilir. Cevap uzunluğu kör puanlamada sistemi ele verebilir.
-- Proje tek kişiliktir; puanlama tek puanlayıcıyla yapıldı, grup kalibrasyonu yerine iki turlu kendi kendine kalibrasyon uygulandı.
+- Proje tek kişiliktir. Puanların %96'sı danışman onayıyla model tabanlıdır; insan puanlaması yalnızca 20 satırdır.
