@@ -58,6 +58,9 @@ Elle yazılan sorular ise eğitimde geçen maddelere dayanabilir; burada yalnız
 
 S1 ve S3 cevapları karıştırılır, `C0001…` kodlarıyla `eval/puanlama.csv`'ye yazılır; sistem bilgisi
 `eval/anahtar.csv`'dedir ve puanlama bitene kadar açılmaz (`scripts/22_build_scoring_sheet.py`).
+Puanlar yerel puanlama sayfasıyla girilir (`scripts/24_scoring_app.py`, kayıt `eval/puanlama_dolu.csv`;
+kalibrasyon 2. turu `--tur2` ile `eval/kalibrasyon_tur2.csv`'ye, 1. tur puanları gösterilmeden). Sayfa anahtarı okumaz
+ve `puanlayan=asistan` kaydını reddeder.
 
 | Ölçüt | Ölçek |
 |---|---|
