@@ -3,19 +3,20 @@
 Türk hukuku için yapay zekâ destekli hukuk asistanı projesi. Hedef kullanıcılar stajyer avukatlar, hukuk
 öğrencileri, avukatlar ve hukuki bilgiye erişmek isteyen vatandaşlardır.
 
-**Durum: v1.0-rc1.** Veri setleri teknik olarak hazır. İnsan kalite kontrolü yapılmadı, kullanım hakkı onayı tamamlanmadı.
-Vize aşamasında model eğitimi yapılmadı. Bu proje hukuki danışmanlık sunmaz.
+**Durum: final, v1.0.** Qwen3-1.7B-Base üzerine CPT ile Domain Base v1.0 ve SFT ile Domain Assistant v1.0
+eğitildi ve ölçüldü. İnsan puanlaması sürüyor; puan gerektiren sonuçlar ve hata analizi puanlama bitince eklenir.
+Kullanım hakkı onayı tamamlanmadı, modeller gizli depolarda tutulur. Bu proje hukuki danışmanlık sunmaz.
 
 ## Hedef ve mevcut durum
 
 | Hedef | Mevcut durum |
 |---|---|
-| Türk hukuku sorularını cevaplamak | Veri hazır, model henüz yok |
+| Türk hukuku sorularını cevaplamak | Domain Assistant v1.0 (S3) eğitildi; insan puanlaması sürüyor |
 | Kanun ve madde bulmak | 12 kanun, 351 madde bulma örneği |
 | Yargı kararıyla desteklenen analiz | Yok. Corpus'ta karar metni bulunmuyor, karar atıflı kayıtlar elendi |
 | Dilekçe taslağı | Yok |
 | Doğrulanabilir kaynağa dayanmak | Her kaynaklı örnek kanun maddesine bağlı; hukuki doğruluk insanla doğrulanmadı |
-| Uydurma madde ve karar riskini azaltmak | 229 bilgi yetersizliği örneği; etkisi model eğitilmeden ölçülemez |
+| Uydurma madde ve karar riskini azaltmak | 229 bilgi yetersizliği örneği eğitimde; uydurma oranı puanlamayla ölçülecek |
 | Türk hukukunun geniş alanı | 12 temel kanun. Geniş kapsam uzun vadeli hedef |
 
 ## Veri setleri
@@ -29,22 +30,57 @@ Vize aşamasında model eğitimi yapılmadı. Bu proje hukuki danışmanlık sun
 
 ## Final dönemi
 
-Hedef: Qwen3-1.7B-Base üzerine CPT ile **Domain Base v1.0** (S2), ardından SFT ile **Domain Assistant v1.0** (S3)
-üretmek ve hazır modellerle (S0 base, S1 instruct) karşılaştırmak. Adım adım durum:
-[reports/final/FINAL_DURUM.md](reports/final/FINAL_DURUM.md).
+Qwen3-1.7B-Base üzerine CPT ile **Domain Base v1.0** (S2), ardından SFT ile **Domain Assistant v1.0** (S3) üretildi
+ve hazır modellerle (S0 base, S1 instruct) aynı koşullarda karşılaştırıldı. Adım adım durum:
+[reports/final/FINAL_DURUM.md](reports/final/FINAL_DURUM.md); teslim soruları:
+[reports/final/TESLIM_KONTROL.md](reports/final/TESLIM_KONTROL.md).
+
+### Modeller (Hugging Face, gizli)
+
+| Model | Depo | Kart |
+|---|---|---|
+| Domain Base v1.0 (S2) | [yüklenecek] | [model_cards/DOMAIN_BASE_CARD.md](model_cards/DOMAIN_BASE_CARD.md) |
+| Domain Assistant v1.0 (S3) | [yüklenecek] | [model_cards/DOMAIN_ASSISTANT_CARD.md](model_cards/DOMAIN_ASSISTANT_CARD.md) |
+
+Model dosyaları GitHub'a konmaz; eğitim sırasında Google Drive `bitirme/models/` altındadır.
+
+### Sonuç tablosu
+
+| Sistem | Alan PPL | Genel PPL | TurkishMMLU | Doğruluk (1–5) | Kapsam (1–5) | Uydurma | Doğru ret |
+|---|---|---|---|---|---|---|---|
+| S0 Qwen3-1.7B-Base | 6,546 | 8,879 | 47,2 | – | – | – | – |
+| S1 Qwen3-1.7B | – | – | 44,7 | [puanlama] | [puanlama] | [puanlama] | [puanlama] |
+| S2 Domain Base v1.0 | 5,584 | 9,001 | 46,9 | – | – | – | – |
+| S3 Domain Assistant v1.0 | – | – | 46,1 | [puanlama] | [puanlama] | [puanlama] | [puanlama] |
+
+CPT alan perplexity'sini %14,7 düşürdü, genel perplexity %1,4 arttı. S3 cevaplarının 171/229'u `<|im_end|>` ile
+kendiliğinden durdu (S1: 36/229). Puan sütunları, görev türü tablosu, bootstrap anlamlılık sonucu ve hata analizi
+`scripts/23_analyze_results.py` ile `reports/final/sonuc_tablolari.md` dosyasına yazılır. Ayrıntılı kayıtlar:
+[experiments.md](experiments.md) 29–33.
+
+Loss eğrileri: [CPT](reports/final/grafikler/cpt_loss.png), [SFT](reports/final/grafikler/sft_loss.png).
+
+### Dosyalar
 
 | | Yer |
 |---|---|
 | Değerlendirme seti | `eval/eval_v1.0.jsonl`, [EVAL_CARD.md](EVAL_CARD.md) |
-| Colab not defterleri (Adım 2–7, yükleme) | `notebooks/01_…` – `notebooks/06_…`, sürümler `requirements-train.txt` |
-| Ortak kod | `scripts/final_lib.py` |
-| Puanlama ve analiz | `scripts/22_build_scoring_sheet.py`, `scripts/23_analyze_results.py` |
-| Model Card taslakları | `model_cards/` |
-| Hugging Face modelleri | [yüklenecek, gizli] |
-| Sonuç tablosu | [puanlamadan sonra: reports/final/sonuc_tablolari.md] |
+| İki sistemin cevapları | `eval/cevaplar_S1.jsonl`, `eval/cevaplar_S3.jsonl` |
+| Ölçümler | `eval/sonuclar.json`, `eval/turkishmmlu_S0…S3/`, `eval/*_ozeti.json` |
+| Kör puanlama | `eval/puanlama.csv`, `eval/puanlama_dolu.csv`, `eval/anahtar.csv`, kalibrasyon `eval/kalibrasyon_tur*.csv` |
+| Colab not defterleri | `notebooks/01_hazir_modeller` (S0, S1) · `02_cpt` · `03_domain_base` (S2) · `04_sft` · `05_domain_assistant` (S3 ve canlı gösterim) · `06_hf_yukleme` |
+| Kütüphane sürümleri | `requirements-train.txt` (transformers 5.22.1, trl 1.17.1, peft 0.21.2, datasets 5.1.0, accelerate 1.15.0, lm_eval 0.4.13) |
+| Ortak kod | `scripts/final_lib.py`; not defterleri `scripts/build_notebooks.py` ile tek kaynaktan üretilir |
 
-Yerel sıra: `20_prepare_final_files.py` → `21_build_eval_set.py` → Colab 01–05 → `22_build_scoring_sheet.py` →
-elle puanlama → `23_analyze_results.py`.
+### Sonuçları yeniden üretmek
+
+1. `scripts/20_prepare_final_files.py` → `scripts/21_build_eval_set.py` (veri ve değerlendirme seti).
+2. `bitirme_drive_paketi.zip` Drive'da `bitirme/` altına; Colab'da (T4) not defterleri 01 → 05 sırayla.
+   Seed 42, üretim `do_sample=False`; çıktılar Drive `bitirme/eval` ve `bitirme/models` altına yazılır.
+3. `eval/` çıktıları depoya kopyalanır; `scripts/22_build_scoring_sheet.py` kör tabloyu üretir.
+4. Puanlama `scripts/24_scoring_app.py` ile (kalibrasyon 2. turu `--tur2`, uyum `scripts/25_calibration_agreement.py`).
+5. `scripts/23_analyze_results.py`: özet, görev türü, bootstrap ve hata analizi tablosu.
+6. `notebooks/06_hf_yukleme`: modeller gizli Hugging Face depolarına.
 
 ## Kurulum ve çalıştırma
 
@@ -110,10 +146,14 @@ ortamda tutulur. Paylaşım yeri: [belirlenecek].
 - [Danışman soruları (taslak)](reports/advisor_questions.md)
 - [İnsan kalite kontrolü dosyası](reports/quality/kalite_inceleme_v1.0.xlsx): doldurduktan sonra `python scripts/qc_review_sheet.py import`
 - [Deney günlüğü](experiments.md)
+- [Değerlendirme kartı](EVAL_CARD.md)
+- [Danışmana bilgi notu: SFT bias düzeltmesi](reports/final/danisman_notu_sft_bias.md)
 - [v0.9 arşivi](archive/README.md)
 
 ## Bilinen sınırlılıklar
 
 - Kullanım hakları onaylanmadı. Instruction kaynaklarının büyük kısmının lisansı belirsizdir.
 - Örnekler otomatik doğrulandı, hukukçu onayı yoktur.
-- Domain Corpus küçüktür ve yalnızca kanun metni içerir.
+- Domain Corpus küçüktür (1,3 milyon token) ve yalnızca kanun metni içerir.
+- S3 cevaplarının yaklaşık dörtte biri 512 token'da kesilir. Cevap uzunluğu kör puanlamada sistemi ele verebilir.
+- Proje tek kişiliktir; puanlama tek puanlayıcıyla yapıldı, grup kalibrasyonu yerine iki turlu kendi kendine kalibrasyon uygulandı.

@@ -7,47 +7,82 @@ tags: [legal, turkish, lexitech-tr]
 
 # LexiTech TR Domain Assistant v1.0
 
-> Taslak. Köşeli parantezli alanlar eğitim ve puanlama bitince doldurulur.
-
 ## Özet
 
-LexiTech TR Domain Base v1.0 (Qwen3-1.7B-Base türevi) modelinden türetildi. SFT (LoRA r=16, alpha=32, all-linear, ayrıca yalnızca `<|im_end|>` gömme satırı eğitildi (`trainable_token_indices`), assistant_only_loss, 2 epoch, en iyi checkpoint), merge edildi.
+LexiTech TR Domain Base v1.0 (Qwen3-1.7B-Base + CPT) üzerine Türk mevzuatı soru-cevap örnekleriyle SFT yapılmış
+asistan modeli. LoRA (r=16) adapter'ı ve eğitilen `<|im_end|>` gömme satırı modele merge edildi.
 
 ## Kullanım amacı
 
-Türk mevzuatı sorularına genel bilgi düzeyinde cevap. Hukuki danışmanlık değildir. Kapsam: Anayasa, TMK, TBK, TCK, CMK, İş Kanunu, TTK, 6502, İYUK, VUK, İİK, 5510.
-Kapsam dışı: yargı kararları, dilekçe yazımı, güncel mevzuat değişiklikleri, kişiye özel hukuki görüş.
+Stajyer avukatlar, hukuk öğrencileri ve vatandaşlar için Türk mevzuatı sorularına genel bilgi düzeyinde cevap.
+Hukuki danışmanlık değildir.
+Kapsam: Anayasa, TMK, TBK, TCK, CMK, İş Kanunu, TTK, 6502, İYUK, VUK, İİK, 5510.
+Kapsam dışı: yargı kararları, dilekçe yazımı, güncel mevzuat değişiklikleri, kişiye özel hukuki görüş; kapsam
+dışı ve bilgi yetersizliği sorularında cevap vermemesi beklenir.
 
 ## Eğitim
 
-- Veri: Instruction Dataset v1.0 train (3.568) / validation (216)
-- Ayarlar: max_length 1024, batch 4 × grad. acc. 4, lr 1e-4 cosine, warmup 0.03, fp16, gradient checkpointing, seed 42
-- Rehberden sapmalar: [experiments.md]
-- Donanım ve süre: Google Colab T4, [süre]
+- Veri: Instruction Dataset v1.0, 3.568 eğitim / 216 doğrulama örneği (12 görev türü, bilgi yetersizliği örnekleri dahil).
+- Yöntem: LoRA r=16, alpha=32, tüm doğrusal katmanlar; ayrıca yalnızca `<|im_end|>` gömme satırı
+  (`trainable_token_indices=[151645]`); eğitilen parametre 17.434.624. `assistant_only_loss`: kayıp yalnızca
+  cevap token'larında.
+- Ayarlar: max_length 1024, batch 4 × grad. acc. 4, lr 1e-4 cosine, warmup 0.03, 2 epoch (446 adım), fp16,
+  gradient checkpointing, seed 42. En iyi checkpoint doğrulama kaybıyla seçildi: **checkpoint-446, 1,5715**.
+- Donanım ve süre: Google Colab T4, yaklaşık 38 dakika (bir bağlantı kopması; eğitim arka planda tamamlandı).
+- Loss: doğrulama 1,829 → 1,5715, 200. adımdan sonra düz; yükselme yok (`reports/final/grafikler/sft_loss.png`).
+- Rehberden sapmalar: (1) Qwen3 Base tokenizer'ındaki eski şablon, verideki 4.000 örnekte karakter karakter aynı
+  metni ürettiği doğrulanarak instruct sürümüyle değiştirildi; (2) TRL'nin birleşik kayıp yolundaki
+  `lm_head.bias` hatası, kütüphane sürümleri değiştirilmeden tek satırlık düzeltmeyle aşıldı (danışmana bildirildi).
+  Ayrıntı: GitHub `experiments.md` 26–27.
 
 ## Kullanım biçimi
 
-Qwen3 chat template, sabit sistem mesajı (config.yaml final.system_prompt), enable_thinking=False, do_sample=False, max_new_tokens=512, <|im_end|>'de durur.
+Qwen3 chat template, sabit sistem mesajı, **düşünme modu kapalı** (`enable_thinking=False`), `do_sample=False`,
+`max_new_tokens=512`; üretim `<|im_end|>`'de durur (`generation_config.eos_token_id=151645`).
+
+Sistem mesajı: "Sen Türk mevzuatı konusunda stajyer avukatlara, hukuk öğrencilerine ve vatandaşlara Türkçe yardımcı
+olan bir asistansın."
+
+```python
+from transformers import AutoModelForCausalLM, AutoTokenizer
+tok = AutoTokenizer.from_pretrained("<depo>")
+model = AutoModelForCausalLM.from_pretrained("<depo>", dtype="float16", device_map="auto")
+msgs = [{"role": "system", "content": "<sistem mesajı>"}, {"role": "user", "content": "Soru"}]
+ids = tok.apply_chat_template(msgs, add_generation_prompt=True, enable_thinking=False, return_tensors="pt").to(model.device)
+out = model.generate(ids, max_new_tokens=512, do_sample=False)
+print(tok.decode(out[0, ids.shape[1]:], skip_special_tokens=True))
+```
 
 ## Değerlendirme
 
-S1 ve S3 satırları: TurkishMMLU, doğruluk, kapsam, uydurma, doğru ret; bootstrap sonucu ve görev türü tablosu. Ayrıntı: GitHub `reports/final/sonuc_tablolari.md`, `EVAL_CARD.md`.
+229 soruluk değerlendirme seti (68'i elle yazıldı, eğitim verisiyle sızıntı kontrolü yapıldı; GitHub `EVAL_CARD.md`).
+S1 (Qwen3-1.7B, hazır instruct) ve S3 cevapları aynı sistem mesajı ve aynı üretim ayarlarıyla alındı, sistem adları
+gizlenerek proje sahibi tarafından puanlandı.
 
-[tablo]
+| Sistem | TurkishMMLU | `<|im_end|>` ile duran cevap | Doğruluk (1–5) | Kapsam (1–5) | Uydurma | Doğru ret |
+|---|---|---|---|---|---|---|
+| S1 Qwen3-1.7B | 44,7 | 36 / 229 | [puanlama sürüyor] | [puanlama sürüyor] | [puanlama sürüyor] | [puanlama sürüyor] |
+| S3 Domain Assistant v1.0 | 46,1 | 171 / 229 | [puanlama sürüyor] | [puanlama sürüyor] | [puanlama sürüyor] | [puanlama sürüyor] |
+
+Ayrıca 100 doğrulama sorusunun 79'unda S3 cevabı kendiliğinden durdu. S3−S1 doğruluk farkının bootstrap %95 aralığı
+ve görev türü tablosu: [puanlama sürüyor; GitHub `reports/final/sonuc_tablolari.md`].
 
 ## Bilinen problemler ve sınırlılıklar
 
-- [hata analizinden başlıca sorunlar]
-- Uzman yerine geçmez; cevaplar kanun metnine dayalı genel bilgidir ve hukukçu tarafından doğrulanmamıştır.
-- Bilgi eğitim anında donmuştur (kanun metni Ekim 2026), kaynak gösteremez.
+- Cevapların yaklaşık dörtte biri 512 token'da kesiliyor; bazı cevaplarda aynı cümle tekrar ediyor.
+- Madde numaralarını yanlış verebilir veya uydurabilir; her cevap kanun metniyle kontrol edilmelidir.
+- [hata analizinden başlıca sorunlar: puanlama sonrası]
+- Uzman yerine geçmez; hukukçu tarafından doğrulanmamıştır. Bilgi eğitim anında donmuştur (kanun metni Ekim 2026),
+  kaynak gösteremez.
 
 ## Lisans
 
-Base model Apache 2.0. Eğitim verisinin kullanım hakları onaylanmadı (`rights_status=pending_review`; kaynaklı
-instruction örneklerinin %98'i lisansı belirsiz bir veri setinden gelir). Bu nedenle depo gizlidir, herkese açık
-paylaşım hak incelemesine bağlıdır.
+Base model Qwen3-1.7B-Base, Apache 2.0. Eğitim verisinin kullanım hakları onaylanmadı (`rights_status=pending_review`;
+kaynaklı instruction örneklerinin %98'i lisansı belirsiz bir veri setinden gelir). Bu nedenle depo gizlidir; herkese
+açık paylaşım hak incelemesine bağlıdır.
 
 ## Sürüm geçmişi ve hazırlayanlar
 
-- v1.0 ([tarih]): ilk sürüm.
-- Hazırlayan: [ad soyad]. Danışman: [ad].
+- v1.0 (25.12.2026): ilk sürüm.
+- Hazırlayan: Hediye Sert (tek kişilik proje). Danışman: [danışman adı].
+- Kod ve belgeler: GitHub `hediyesert/lexi-tech` (gizli depo).
