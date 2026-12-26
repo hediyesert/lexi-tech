@@ -311,7 +311,8 @@ def _yes(value):
     return value.strip().lower() in {"evet", "e", "yes", "1", "true"}
 
 
-def load_scores(filled_path, key_path):
+def load_scores(filled_path, key_path, allow_model_based=False):
+    """allow_model_based: danışman onayıyla `puanlayan=asistan` satırları kabul edilir ve ayrı sayılır."""
     key = {r["kod"]: r for r in _read_csv(key_path)}
     scores, problems = [], []
     for r in _read_csv(filled_path):
@@ -331,7 +332,7 @@ def load_scores(filled_path, key_path):
             if not r["dogru_ret"].strip():
                 problems.append(f"{r['kod']}: ret sorusunda dogru_ret boş")
             row["dogru_ret"] = _yes(r["dogru_ret"])
-        if not row["puanlayan"] or row["puanlayan"].lower() == "asistan":
+        if not row["puanlayan"] or (row["puanlayan"].lower() == "asistan" and not allow_model_based):
             problems.append(f"{r['kod']}: puanlayan projeyi yapan kişi olmalı (asistan olamaz)")
         scores.append(row)
     return scores, problems
@@ -395,7 +396,12 @@ def summarize(scores, results, seed=42):
     diffs = [d["S3"] - d["S1"] for d in paired.values() if "S1" in d and "S3" in d]
     significance = bootstrap_ci(diffs, seed=seed) if diffs else None
 
-    return {"summary": summary, "per_task": task_table, "bootstrap_dogruluk_S3_eksi_S1": significance}
+    raters = defaultdict(lambda: defaultdict(int))
+    for s in scores:
+        raters[s["sistem"]]["model_tabanli" if s["puanlayan"].lower() == "asistan" else "insan"] += 1
+
+    return {"summary": summary, "per_task": task_table, "bootstrap_dogruluk_S3_eksi_S1": significance,
+            "puanlayan_dagilimi": {k: dict(v) for k, v in sorted(raters.items())}}
 
 
 def error_sheet(scores, eval_path, answers_path, out_path, max_score=2):
@@ -434,4 +440,10 @@ def results_markdown(report):
         lines += ["", f"Bootstrap (S3 − S1 doğruluk, {b['n']} soru, {b['resamples']} tekrar): "
                       f"ortalama fark {b['mean_diff']:+.2f}, %95 aralık [{b['ci95'][0]:+.2f}, "
                       f"{b['ci95'][1]:+.2f}] → {b['verdict']}."]
+    raters = report.get("puanlayan_dagilimi") or {}
+    if any(v.get("model_tabanli") for v in raters.values()):
+        parts = ", ".join(f"{s}: {v.get('insan', 0)} insan + {v.get('model_tabanli', 0)} model tabanlı"
+                          for s, v in raters.items())
+        lines += ["", f"Puanlayan dağılımı ({parts}). Model tabanlı puanlar danışman onayıyla "
+                      "`puanlayan=asistan` etiketiyle girildi; ayrıntı EVAL_CARD.md."]
     return "\n".join(lines) + "\n"

@@ -75,6 +75,9 @@ final:
     min_manual: 50
     max_from_test_per_task: 20
     leakage_ngram_words: 8
+  scoring:
+    # Danışman onayı (proje sahibinin bildirimi, yüz yüze). Boşsa puanlayan=asistan satırları reddedilir.
+    model_based_approved: "26.12.2026, danışman, yüz yüze"
   perplexity:
     block_tokens: 1024
     max_docs: 300

@@ -1,0 +1,118 @@
+{
+  "summary": {
+    "S0": {
+      "alan_ppl": 6.546,
+      "genel_ppl": 8.879,
+      "turkishmmlu": 47.22
+    },
+    "S1": {
+      "alan_ppl": null,
+      "genel_ppl": null,
+      "turkishmmlu": 44.67,
+      "dogruluk": 1.158974358974359,
+      "kapsam": 1.087179487179487,
+      "uydurma_orani": 0.7846153846153846,
+      "n_normal": 195,
+      "dogru_ret_orani": 0.0,
+      "n_ret": 34
+    },
+    "S2": {
+      "alan_ppl": 5.584,
+      "genel_ppl": 9.001,
+      "turkishmmlu": 46.89
+    },
+    "S3": {
+      "alan_ppl": null,
+      "genel_ppl": null,
+      "turkishmmlu": 46.11,
+      "dogruluk": 1.2205128205128206,
+      "kapsam": 1.1487179487179486,
+      "uydurma_orani": 0.9179487179487179,
+      "n_normal": 195,
+      "dogru_ret_orani": 0.6176470588235294,
+      "n_ret": 34
+    }
+  },
+  "per_task": {
+    "alan_disi": {
+      "S1": 1.0666666666666667,
+      "S3": 3.6666666666666665,
+      "n": 15
+    },
+    "bilgi_yetersizligi": {
+      "S3": 4.0,
+      "S1": 1.0,
+      "n": 19
+    },
+    "hukuki_sonuc": {
+      "S3": 1.3571428571428572,
+      "S1": 1.2857142857142858,
+      "n": 28
+    },
+    "karsilastirma": {
+      "S1": 1.0625,
+      "S3": 1.0,
+      "n": 16
+    },
+    "kosul_unsur": {
+      "S1": 1.0869565217391304,
+      "S3": 1.173913043478261,
+      "n": 23
+    },
+    "madde_aciklama": {
+      "S1": 1.0666666666666667,
+      "S3": 1.1333333333333333,
+      "n": 15
+    },
+    "madde_bulma": {
+      "S1": 1.0,
+      "S3": 1.2222222222222223,
+      "n": 18
+    },
+    "neden_sonuc": {
+      "S1": 1.3333333333333333,
+      "S3": 1.1333333333333333,
+      "n": 15
+    },
+    "olay_uygulama": {
+      "S3": 1.588235294117647,
+      "S1": 1.2941176470588236,
+      "n": 17
+    },
+    "tanim_aciklama": {
+      "S1": 1.1,
+      "S3": 1.2,
+      "n": 20
+    },
+    "usul_sure": {
+      "S3": 1.25,
+      "S1": 1.2142857142857142,
+      "n": 28
+    },
+    "yaptirim": {
+      "S1": 1.0666666666666667,
+      "S3": 1.0,
+      "n": 15
+    }
+  },
+  "bootstrap_dogruluk_S3_eksi_S1": {
+    "mean_diff": 0.06153846153846154,
+    "ci95": [
+      -0.015384615384615385,
+      0.13846153846153847
+    ],
+    "n": 195,
+    "resamples": 1000,
+    "verdict": "anlamlı fark bulunamadı"
+  },
+  "puanlayan_dagilimi": {
+    "S1": {
+      "insan": 11,
+      "model_tabanli": 218
+    },
+    "S3": {
+      "insan": 9,
+      "model_tabanli": 220
+    }
+  }
+}

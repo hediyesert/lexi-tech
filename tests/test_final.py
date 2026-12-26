@@ -118,6 +118,9 @@ def test_assistant_cannot_score(tmp_path):
         "C0001,usul_sure,hayir,s,r,c,5,5,hayır,,asistan,\n", encoding="utf-8")
     _, problems = load_scores(tmp_path / "dolu.csv", tmp_path / "anahtar.csv")
     assert problems and "projeyi yapan kişi" in problems[0]
+    scores, problems = load_scores(tmp_path / "dolu.csv", tmp_path / "anahtar.csv", allow_model_based=True)
+    assert not problems
+    assert summarize(scores, {})["puanlayan_dagilimi"] == {"S3": {"model_tabanli": 1}}
 
 
 def test_results_json_is_valid_if_present():

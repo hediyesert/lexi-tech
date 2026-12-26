@@ -3,7 +3,8 @@
 Girdi: eval/puanlama_dolu.csv, eval/anahtar.csv, eval/sonuclar.json.
 Çıktı: eval/analiz_v1.0.json, reports/final/sonuc_tablolari.md,
 eval/hata_analizi.csv (S3 doğruluk <= 2; hata türü elle doldurulur).
-Eksik veya asistan tarafından girilmiş puan varsa durur.
+Eksik puan varsa durur. `puanlayan=asistan` satırları yalnızca config.yaml
+`final.scoring.model_based_approved` (danışman onayı) doluysa kabul edilir ve ayrı sayılır.
 """
 import json
 import sys
@@ -15,7 +16,9 @@ from final_lib import error_sheet, final_config, load_scores, results_markdown, 
 def main():
     cfg = final_config()
     eval_dir = path_of("eval")
-    scores, problems = load_scores(eval_dir / "puanlama_dolu.csv", eval_dir / "anahtar.csv")
+    scoring = cfg.get("scoring", {})
+    scores, problems = load_scores(eval_dir / "puanlama_dolu.csv", eval_dir / "anahtar.csv",
+                                   allow_model_based=bool(scoring.get("model_based_approved")))
     if problems:
         print(f"{len(problems)} sorunlu satır, analiz yapılmadı:")
         print("\n".join(problems[:20]))

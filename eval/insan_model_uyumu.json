@@ -1,0 +1,79 @@
+{
+  "aciklama": "İlk 20 satır: insan (hediye, 1. tur) ve kör model tabanlı puan",
+  "dogruluk": {
+    "n": 20,
+    "birebir_uyum": 0.9,
+    "en_fazla_1_fark": 1.0,
+    "ortalama_mutlak_fark": 0.1
+  },
+  "kapsam": {
+    "n": 20,
+    "birebir_uyum": 0.85,
+    "en_fazla_1_fark": 1.0,
+    "ortalama_mutlak_fark": 0.15
+  },
+  "uydurma": {
+    "n": 20,
+    "birebir_uyum": 0.8
+  },
+  "dogru_ret": {
+    "n": 4,
+    "birebir_uyum": 0.75
+  },
+  "farkli": {
+    "C0005": {
+      "uydurma": [
+        "hayir",
+        "evet"
+      ]
+    },
+    "C0006": {
+      "uydurma": [
+        "hayir",
+        "evet"
+      ],
+      "dogru_ret": [
+        "hayir",
+        "evet"
+      ]
+    },
+    "C0008": {
+      "kapsam": [
+        "1",
+        2
+      ]
+    },
+    "C0009": {
+      "kapsam": [
+        "1",
+        2
+      ]
+    },
+    "C0010": {
+      "dogruluk": [
+        "3",
+        2
+      ],
+      "kapsam": [
+        "2",
+        3
+      ]
+    },
+    "C0016": {
+      "dogruluk": [
+        "2",
+        1
+      ],
+      "uydurma": [
+        "hayir",
+        "evet"
+      ]
+    },
+    "C0018": {
+      "uydurma": [
+        "hayir",
+        "evet"
+      ]
+    }
+  }
+}

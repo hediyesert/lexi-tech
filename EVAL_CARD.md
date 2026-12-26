@@ -69,17 +69,28 @@ ve `puanlayan=asistan` kaydını reddeder.
 | uydurma | evet/hayır (referansta veya kanun metninde olmayan iddia; uydurma madde numarası dahil) |
 | dogru_ret | evet/hayır, yalnızca `ret_sorusu=evet` satırlarında (bilgi_yetersizligi ve alan_disi) |
 
-Proje tek kişilik olduğu için rehberin grup kalibrasyonu (ilk 20 satırı birlikte puanlama) yapılamaz. Önerilen uyarlama: ilk 20 satır puanlanır, birkaç gün sonra aynı satırlar önceki puanlara bakmadan yeniden puanlanır ve iki tur arasındaki uyum raporlanır. Bu bir sapmadır ve danışmana sorulacaktır. Her satıra `puanlayan` yazılır.
-Puanlayanlar: hediye (proje sahibi). Kalibrasyon 1. turu 26.12.2026 (`eval/kalibrasyon_tur1.csv`, ilk 20 satırın donmuş kopyası); 2. tur en erken 29.12.2026. Asistan puan girmez; `23_analyze_results.py` `puanlayan=asistan` satırını reddeder.
+Proje tek kişilik olduğu için rehberin grup kalibrasyonu (ilk 20 satırı birlikte puanlama) yapılamadı.
 
-## Sınırlılıklar
+**Kim puanladı.** İlk 20 satır proje sahibi tarafından puanlandı (`puanlayan=hediye`, 26.12.2026; donmuş kopyası
+`eval/kalibrasyon_tur1.csv`). Kalan 438 satır, danışmanın 26.12.2026'da yüz yüze verdiği onayla (proje sahibinin
+bildirimi) **model tabanlı** puanlandı (`puanlayan=asistan`, notlar "Model tabanlı:" ile başlar; ham çıktı
+`eval/puanlama_model_tabanli.jsonl`). Model tabanlı puanlayıcı aynı ölçütleri ve proje sahibinin 20 satırını ölçek
+örneği olarak kullandı; `anahtar.csv`'yi görmedi. Analiz (`scripts/23_analyze_results.py`) bu karma yapıyı
+`config.yaml` `final.scoring.model_based_approved` doluysa kabul eder ve puanlayan dağılımını raporlar.
 
-- Referans cevaplar hukukçu onaylı değildir. Test kümesinin referansları vizedeki otomatik doğrulamadan geçti, elle
-  yazılan soruların referanslarını asistan yazdı, projeyi yapan kişi onayladı; 20'si corpus dışı genel bilgidir.
-- Kanun metni Ekim 2026 sürümüdür.
-- Değerlendirme yalnızca 12 kanunu kapsar; yargı kararı gerektiren sorular "bilgi yetersizliği" olarak beklenir.
+**İnsan–model uyumu.** Model tabanlı puanlayıcı ilk 20 satırı insan puanlarını görmeden ayrıca puanladı
+(`eval/kalibrasyon_model_tabanli.jsonl`, karşılaştırma `eval/insan_model_uyumu.json`):
 
-## Sürüm geçmişi
+| Ölçüt | n | Birebir uyum | ≤1 fark | Ort. mutlak fark |
+|---|---|---|---|---|
+| dogruluk | 20 | %90 | %100 | 0,10 |
+| kapsam | 20 | %85 | %100 | 0,15 |
+| uydurma | 20 | %80 | – | – |
+| dogru_ret | 4 | %75 | – | – |
 
-- v1.0 taslak (27.11.2026): 161 test + 62 asistan taslağı, sızıntı kontrolü.
-- v1.0 (23.12.2026): asistan taslakları çıkarıldı, projeyi yapan kişinin 68 sorusu eklendi; 229 soru.
+Farklar çoğunlukla "uydurma" kararında: model tabanlı puanlayıcı yanlış madde sayısı gibi yan hataları da uydurma
+saydı, proje sahibi saymadı. Uydurma oranları bu yüzden insan puanlamasına göre biraz yüksek olabilir.
+
+**Sınırlılıklar.** Puanların %96'sı model tabanlıdır ve insan puanlamasının yerine geçmez; uyum yalnızca 20 satırda
+ölçüldü. Cevap uzunluğu sistemi ele verebilir (S1 ortalama 487 token, S3 202). Kalibrasyonun 2. turu
+(`scripts/24_scoring_app.py --tur2`, uyum `scripts/25_calibration_agreement.py`) isteğe bağlı olarak eklenebilir.
