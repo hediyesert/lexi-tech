@@ -17,8 +17,8 @@ bitince doldurulur; değerler uydurulmaz. Son güncelleme: 26.12.2026.
 | 10 | Modelimiz hangi görev türlerinde iyi, hangilerinde zayıf? | `reports/final/sonuc_tablolari.md` görev türü tablosu | Bekliyor: puanlama |
 | 11 | En sık hatalar neler, verimizdeki hangi probleme bağlanıyor? | `eval/hata_analizi.csv` (≥30 cevap, hata türü elle) | Bekliyor: puanlama ve hata analizi |
 | 12 | S1–S3 farkının ne kadarı CPT'den, ne kadarı SFT verimizden geliyor, neden ayıramıyoruz? | Aşağıdaki açıklama | Cevaplandı |
-| 13 | Modeller HF'te, belgeler GitHub'da eksiksiz mi? | `notebooks/06_hf_yukleme.ipynb`, `README.md` | Belgeler GitHub'da; modeller bekliyor (gizli depo, kullanım hakkı onayı yok) |
-| 14 | Başka biri belgelerimizle aynı sonuçları üretebilir mi? | `README.md` sırası, sabit seed 42, `requirements-train.txt` (rehber sürümleri), not defterleri tek kaynaktan (`scripts/build_notebooks.py`) | Kod ve sürümler sabit; sonuçlar üretilince doğrulanacak |
+| 13 | Modeller HF'te, belgeler GitHub'da eksiksiz mi? | `notebooks/06_hf_yukleme.ipynb`, `README.md` | Belgeler GitHub'da: README sonuç tablosu, iki model kartı, loss eğrileri, cevaplar, `sonuclar.json`. Modeller bekliyor: Hugging Face hesabı ve `HF_TOKEN` gerekiyor, sonra not defteri 06 (gizli depo) |
+| 14 | Başka biri belgelerimizle aynı sonuçları üretebilir mi? | `README.md` sırası, sabit seed 42, `requirements-train.txt` (rehber sürümleri), not defterleri tek kaynaktan (`scripts/build_notebooks.py`) | Büyük ölçüde evet: README'de yeniden üretim sırası, seed 42, sabit sürümler, açgözlü üretim; bütün ölçümler `eval/` altında. Puanlama insan işi olduğu için birebir tekrarlanamaz, yöntem `EVAL_CARD.md`'de |
 
 ## 12. sorunun cevabı
 
