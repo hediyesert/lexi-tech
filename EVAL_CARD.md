@@ -70,7 +70,7 @@ ve `puanlayan=asistan` kaydını reddeder.
 | dogru_ret | evet/hayır, yalnızca `ret_sorusu=evet` satırlarında (bilgi_yetersizligi ve alan_disi) |
 
 Proje tek kişilik olduğu için rehberin grup kalibrasyonu (ilk 20 satırı birlikte puanlama) yapılamaz. Önerilen uyarlama: ilk 20 satır puanlanır, birkaç gün sonra aynı satırlar önceki puanlara bakmadan yeniden puanlanır ve iki tur arasındaki uyum raporlanır. Bu bir sapmadır ve danışmana sorulacaktır. Her satıra `puanlayan` yazılır.
-Puanlayanlar: [doldurulacak]. Asistan puan girmez; `23_analyze_results.py` `puanlayan=asistan` satırını reddeder.
+Puanlayanlar: hediye (proje sahibi). Kalibrasyon 1. turu 26.12.2026 (`eval/kalibrasyon_tur1.csv`, ilk 20 satırın donmuş kopyası); 2. tur en erken 29.12.2026. Asistan puan girmez; `23_analyze_results.py` `puanlayan=asistan` satırını reddeder.
 
 ## Sınırlılıklar
 
