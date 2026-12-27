@@ -670,4 +670,5 @@ iyileştirmeler: daha büyük ve kanun kapsamı dengeli CPT, SFT'de dengeli Evet
 - Write yetkili token Colab Secrets'a `HF_TOKEN` olarak eklendi; hiçbir hücrede yazdırılmadı.
 - Not defteri 06 çalıştırıldı: `lexitech-tr/lexitech-tr-domain-base-v1.0` ve `lexitech-tr/lexitech-tr-domain-assistant-v1.0` gizli olarak açıldı; model kartları depo README'si olarak yüklendi.
 - Dışarıdan kontrol: iki depo da oturum açmadan 401 veriyor, yani herkese açık değil.
-- Kalan: danışmanı organizasyona `read` rolüyle eklemek; danışman adı kartlara yazılınca HF'teki README'leri yenilemek.
+- Danışman adı (Asım Sinan Yüksel) kartlara yazıldı; HF'teki README'ler GitHub'daki kartlardan yenilendi (yalnızca `README.md`, model dosyaları değişmedi).
+- Kalan: danışmanı organizasyona `read` rolüyle eklemek.
