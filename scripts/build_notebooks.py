@@ -488,7 +488,7 @@ Colab *Secrets* bölümüne `HF_TOKEN` (write yetkili) ekleyin; token'ı yazdır
 code("""
 from huggingface_hub import HfApi
 api = HfApi(token=userdata.get('HF_TOKEN'))
-HF_OWNER = 'KULLANICI_VEYA_ORGANIZASYON'   # doldurun
+HF_OWNER = 'lexitech-tr'   # Hugging Face organizasyonu
 UPLOADS = {
     f'{HF_OWNER}/lexitech-tr-domain-base-v1.0': (MODELS / 'domain_base_v1.0', f'{REPO}/model_cards/DOMAIN_BASE_CARD.md'),
     f'{HF_OWNER}/lexitech-tr-domain-assistant-v1.0': (MODELS / 'domain_assistant_v1.0', f'{REPO}/model_cards/DOMAIN_ASSISTANT_CARD.md'),
