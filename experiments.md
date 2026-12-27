@@ -663,3 +663,11 @@ S2 + `sft_adapter` birleştirildi, `bitirme/models/domain_assistant_v1.0` olarak
 
 Karar: Olumsuz sonuç raporlanır. Asistan hukuki doğrulukta hazır modelden iyi değil; kazanç ret davranışında. Olası
 iyileştirmeler: daha büyük ve kanun kapsamı dengeli CPT, SFT'de dengeli Evet/Hayır ve daha çok alan dışı örnek, RAG.
+
+## 35. Hugging Face Yüklemesi (27.12.2026)
+
+- Ücretsiz `lexitech-tr` organizasyonu açıldı. Kişisel hesapta gizli bir depo tek bir kişiyle paylaşılamadığı için danışman erişimi organizasyon üyeliğiyle verilecek.
+- Write yetkili token Colab Secrets'a `HF_TOKEN` olarak eklendi; hiçbir hücrede yazdırılmadı.
+- Not defteri 06 çalıştırıldı: `lexitech-tr/lexitech-tr-domain-base-v1.0` ve `lexitech-tr/lexitech-tr-domain-assistant-v1.0` gizli olarak açıldı; model kartları depo README'si olarak yüklendi.
+- Dışarıdan kontrol: iki depo da oturum açmadan 401 veriyor, yani herkese açık değil.
+- Kalan: danışmanı organizasyona `read` rolüyle eklemek; danışman adı kartlara yazılınca HF'teki README'leri yenilemek.

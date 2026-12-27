@@ -22,7 +22,7 @@ asistan bu adımları doldurmaz.
 | Adım 9: tablolar, bootstrap | `scripts/23_analyze_results.py` → `reports/final/sonuc_tablolari.md` | Tamam (26.12): fark anlamlı değil (+0,06, [−0,02, +0,14]) | – |
 | Adım 9: hata analizi (≥30 cevap) | `eval/hata_analizi.csv`, `reports/final/hata_analizi.md` | Tamam (26.12): 40 cevap, model tabanlı (`inceleyen=asistan`) | Asistan (etiketli) |
 | Model Card'lar | `model_cards/DOMAIN_BASE_CARD.md`, `model_cards/DOMAIN_ASSISTANT_CARD.md` | Taslak | Siz |
-| HF yükleme (gizli) | `notebooks/06_hf_yukleme.ipynb` | Bekliyor | Siz |
+| HF yükleme (gizli) | `notebooks/06_hf_yukleme.ipynb` | Tamam (27.12): `lexitech-tr` organizasyonunda iki gizli depo. Danışman erişimi bekliyor | Siz |
 
 ## Rehberden bilinçli sapmalar
 

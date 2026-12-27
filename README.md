@@ -39,9 +39,10 @@ ve hazır modellerle (S0 base, S1 instruct) aynı koşullarda karşılaştırıl
 
 | Model | Depo | Kart |
 |---|---|---|
-| Domain Base v1.0 (S2) | [yüklenecek] | [model_cards/DOMAIN_BASE_CARD.md](model_cards/DOMAIN_BASE_CARD.md) |
-| Domain Assistant v1.0 (S3) | [yüklenecek] | [model_cards/DOMAIN_ASSISTANT_CARD.md](model_cards/DOMAIN_ASSISTANT_CARD.md) |
+| Domain Base v1.0 (S2) | [lexitech-tr/lexitech-tr-domain-base-v1.0](https://huggingface.co/lexitech-tr/lexitech-tr-domain-base-v1.0) | [model_cards/DOMAIN_BASE_CARD.md](model_cards/DOMAIN_BASE_CARD.md) |
+| Domain Assistant v1.0 (S3) | [lexitech-tr/lexitech-tr-domain-assistant-v1.0](https://huggingface.co/lexitech-tr/lexitech-tr-domain-assistant-v1.0) | [model_cards/DOMAIN_ASSISTANT_CARD.md](model_cards/DOMAIN_ASSISTANT_CARD.md) |
 
+Depolar gizlidir (`lexitech-tr` organizasyonu, 27.12.2026'da not defteri 06 ile yüklendi); erişim için organizasyon üyeliği gerekir.
 Model dosyaları GitHub'a konmaz; eğitim sırasında Google Drive `bitirme/models/` altındadır.
 
 ### Sonuç tablosu
