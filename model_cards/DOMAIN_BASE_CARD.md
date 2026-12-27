@@ -68,5 +68,5 @@ açık paylaşım hak incelemesine bağlıdır.
 ## Sürüm geçmişi ve hazırlayanlar
 
 - v1.0 (24.12.2026): ilk sürüm.
-- Hazırlayan: Hediye Sert (tek kişilik proje). Danışman: [danışman adı].
+- Hazırlayan: Hediye Sert (tek kişilik proje). Danışman: Asım Sinan Yüksel.
 - Kod ve belgeler: GitHub `hediyesert/lexi-tech` (gizli depo).

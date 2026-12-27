@@ -6,7 +6,7 @@ Bu metin taslaktır, henüz gönderilmedi. Grup bilgilerini ekleyip kendi adın�
 
 **Konu:** LexiTech TR, veri kullanım hakları hakkında görüşünüz
 
-Sayın [danışman adı],
+Sayın Asım Sinan Yüksel,
 
 LexiTech TR vize çalışmasında iki veri seti hazırladık: 12 kanundan oluşan Domain Corpus ve 4.000 örneklik Instruction
 Dataset. Teknik hazırlık tamamlandı, ancak kullanım hakları doğrulanmadığı için veri setlerini eğitime onaylı olarak
