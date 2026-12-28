@@ -689,4 +689,9 @@ iyileştirmeler: daha büyük ve kanun kapsamı dengeli CPT, SFT'de dengeli Evet
 - Testler: `tests/test_instruction_v1_1.py` (6 kural), toplam 35 test geçti.
 - Eğitilmedi. Rehber 7. hafta yeni eğitim istemiyor ve GPU kotası dolu. Sonraki adım: v1.1 dosyalarını Drive'a
   yükleyip SFT'yi ayrı klasörlerle (v1.0 modellerinin üzerine yazmadan) yeniden çalıştırmak, aynı 229 soruyla ölçmek.
+- Not defterleri v1.1 için hazırlandı: `config.yaml` → `final.sft_data_version` ("1.0" varsayılan). "1.1" iken 04
+  `instruction_*_v1.1.jsonl` okur ve `sft_run_v1.1`, `sft_adapter_v1.1`, `sft_loss_v1.1.png` yazar; 05
+  `domain_assistant_v1.1` kurar, `cevaplar_S3_v1.1.jsonl` ve `S3_v1.1_*` sonuç anahtarlarını yazar. Canlı gösterim
+  hücreleri v1.0'da kaldı. `scripts/27_package_sft_data.py` Drive paketi üretir (`bitirme_sft_paketi_v1.1.zip`,
+  0,6 MB); not defteri paketi kendisi açar. Hücreler sözdizimi denetiminden geçti; Colab'da çalıştırılmadı.
 

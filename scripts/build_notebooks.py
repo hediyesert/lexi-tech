@@ -64,12 +64,23 @@ if not (DATA / 'instruction_train.jsonl').exists() and PAKET.exists():
     zipfile.ZipFile(PAKET).extractall(DATA)
 missing = [f for f in ('train', 'validation', 'test', 'instruction_train', 'instruction_validation',
                        'instruction_test') if not (DATA / f'{f}.jsonl').exists()]
+PAKET_SFT = DRIVE / f'bitirme_sft_paketi{SUF}.zip'      # v1.1 için: scripts/27_package_sft_data.py
+if SUF and not (DATA / f'instruction_train{SUF}.jsonl').exists() and PAKET_SFT.exists():
+    import zipfile
+    zipfile.ZipFile(PAKET_SFT).extractall(DATA)
+missing += [f'instruction_{k}{SUF}' for k in ('train', 'validation') if SUF
+            and not (DATA / f'instruction_{k}{SUF}.jsonl').exists()]
 assert not missing, f'Drive bitirme/data/final/ içinde eksik: {missing}'
 
 BASE = cfg['smoke_model'] if SMOKE else cfg['base_model']          # S0
 INSTRUCT = 'Qwen/Qwen3-0.6B' if SMOKE else cfg['instruct_model']   # S1
 SYSTEM_PROMPT = cfg['system_prompt']                               # dönem boyunca değişmez
 RESULTS = EVAL / 'sonuclar.json'
+# SFT verisi sürümü (config.yaml final.sft_data_version). 1.0 sunulan modeldir; 1.1 ayrı dosya ve klasörlere yazar,
+# v1.0 çıktılarının üzerine yazmaz.
+SFT_V = cfg['sft_data_version']
+SUF = '' if SFT_V == '1.0' else f'_v{SFT_V}'
+S3_NAME = 'S3' + SUF
 N_DOCS, N_EXAMPLES, N_EVAL, MMLU_LIMIT = (50, 100, 10, 20) if SMOKE else (None, None, None, None)
 BLOCK = cfg['perplexity']['block_tokens']
 
@@ -285,6 +296,8 @@ md("**Bitti mi?** `models/domain_base_v1.0` hazır, `sonuclar.json`'da S2'nin ü
 write("04_sft.ipynb", """
 # Adım 6 – SFT eğitimi
 Başlangıç: `models/domain_base_v1.0` (S2). Veri: instruction train/validation, sistem + kullanıcı + asistan mesajları.
+Veri sürümü `config.yaml` → `final.sft_data_version`: `1.0` sunulan model, `1.1` uydurma atıf düzeltmesi
+(`instruction_*_v1.1.jsonl` → `sft_run_v1.1`, `sft_adapter_v1.1`; v1.0 klasörlerine dokunmaz).
 """, [
 code("""
 from datasets import Dataset
@@ -295,8 +308,8 @@ def to_messages(r):
                          {'role': 'user', 'content': r['instruction']},
                          {'role': 'assistant', 'content': r['response']}]}
 
-train_rows = list(read_jsonl(DATA / 'instruction_train.jsonl'))[:N_EXAMPLES]
-val_rows = list(read_jsonl(DATA / 'instruction_validation.jsonl'))[:N_EXAMPLES]
+train_rows = list(read_jsonl(DATA / f'instruction_train{SUF}.jsonl'))[:N_EXAMPLES]
+val_rows = list(read_jsonl(DATA / f'instruction_validation{SUF}.jsonl'))[:N_EXAMPLES]
 train_ds = Dataset.from_list([to_messages(r) for r in train_rows])
 val_ds = Dataset.from_list([to_messages(r) for r in val_rows])
 print(len(train_ds), len(val_ds))
@@ -326,7 +339,7 @@ from trl import SFTConfig, SFTTrainer
 SFT_EVAL_STEPS = 5 if SMOKE else 50   # küçük denemede 100 örnek ~14 adım eder
 model = AutoModelForCausalLM.from_pretrained(S2_PATH, dtype=torch.float16)
 args = SFTConfig(
-    output_dir=str(MODELS / 'sft_run'),
+    output_dir=str(MODELS / f'sft_run{SUF}'),
     assistant_only_loss=True, eos_token='<|im_end|>', packing=False,
     max_length=1024, per_device_train_batch_size=4, per_device_eval_batch_size=4,
     gradient_accumulation_steps=4, num_train_epochs=2, learning_rate=1e-4,
@@ -372,38 +385,39 @@ assert tok.decode(learned).rstrip().endswith('<|im_end|>'), 'Model durmayı öğ
 """),
 code("""
 %load_ext tensorboard
-%tensorboard --logdir {MODELS}/sft_run
+%tensorboard --logdir {MODELS}/sft_run{SUF}
 """),
 code("""
 RESUME = False
 import time; t0 = time.time()
 trainer.train(resume_from_checkpoint=RESUME)
-trainer.save_model(str(MODELS / 'sft_adapter'))
-save_loss_curve(trainer.state.log_history, MODELS / 'sft_loss.png', 'SFT loss (Domain Base v1.0, LoRA r=16)')
+trainer.save_model(str(MODELS / f'sft_adapter{SUF}'))
+save_loss_curve(trainer.state.log_history, MODELS / f'sft_loss{SUF}.png', f'SFT loss (Domain Base v1.0, LoRA r=16, veri v{SFT_V})')
 info = {'sure_dakika_bu_oturum': round((time.time() - t0) / 60, 1), 'adim': trainer.state.global_step,
         'secilen_checkpoint': trainer.state.best_model_checkpoint, 'en_iyi_dogrulama_loss': trainer.state.best_metric,
         'ornek_train': len(train_ds), 'ornek_validation': len(val_ds), 'egitilen_parametre': trainable,
-        'im_end_satiri_egitildi': True}
-(EVAL / 'sft_egitim_ozeti.json').write_text(json.dumps(info, ensure_ascii=False, indent=2))
+        'im_end_satiri_egitildi': True, 'sft_veri_surumu': SFT_V}
+(EVAL / f'sft_egitim_ozeti{SUF}.json').write_text(json.dumps(info, ensure_ascii=False, indent=2))
 print(info)
 """),
-md("**Bitti mi?** `models/sft_adapter` hazır, `models/sft_loss.png` saklandı, seçilen checkpoint `experiments.md`'ye yazıldı."),
+md("**Bitti mi?** `models/sft_adapter` (v1.1'de `sft_adapter_v1.1`) hazır, `models/sft_loss.png` saklandı, seçilen checkpoint `experiments.md`'ye yazıldı."),
 ])
 
 # ---------------- 05: Adım 7
 write("05_domain_assistant.ipynb", """
 # Adım 7 – Domain Assistant v1.0 (S3)
 `domain_base_v1.0` + `sft_adapter` → `models/domain_assistant_v1.0`. Cevaplar S1 ile **aynı** ayarlarla üretilir.
-Son bölüm final sunumundaki canlı gösterim içindir.
+Son bölüm final sunumundaki canlı gösterim içindir (her zaman v1.0 modeli).
+`final.sft_data_version: "1.1"` ile `domain_assistant_v1.1` kurulur, cevaplar `cevaplar_S3_v1.1.jsonl`'a yazılır.
 """, [
 code("""
 from peft import PeftModel
-S2_PATH, S3_PATH = MODELS / 'domain_base_v1.0', MODELS / 'domain_assistant_v1.0'
+S2_PATH, S3_PATH = MODELS / 'domain_base_v1.0', MODELS / f'domain_assistant_v{SFT_V}'
 if not S3_PATH.exists():
     tok = AutoTokenizer.from_pretrained(S2_PATH)
     tok.chat_template = AutoTokenizer.from_pretrained(INSTRUCT).chat_template   # SFT'de kullanılan şablon (04'e bakın)
     base = AutoModelForCausalLM.from_pretrained(S2_PATH, dtype=torch.float16)
-    merged = PeftModel.from_pretrained(base, str(MODELS / 'sft_adapter')).merge_and_unload()
+    merged = PeftModel.from_pretrained(base, str(MODELS / f'sft_adapter{SUF}')).merge_and_unload()
     im_end = tok.convert_tokens_to_ids('<|im_end|>')
     merged.generation_config.eos_token_id = im_end
     merged.save_pretrained(S3_PATH); tok.save_pretrained(S3_PATH)
@@ -425,15 +439,15 @@ assert changed == [IM_END], f'Beklenen yalnızca {IM_END}, değişen: {changed[:
 assert s3.generation_config.eos_token_id == IM_END
 if s2.config.tie_word_embeddings:
     assert tied, 'lm_head giriş gömmesinden ayrılmış'
-update_results(RESULTS, S3_merge_kontrolu=merge_check)
+update_results(RESULTS, **{f'{S3_NAME}_merge_kontrolu': merge_check})
 del s2, s3, e2, e3; free_gpu()
 model, tok = load(str(S3_PATH))
 """),
 md("### Duman testi (3–5 soru)"),
 code("""
-smoke_path = EVAL / 'duman_testi_S3.jsonl'
+smoke_path = EVAL / f'duman_testi_{S3_NAME}.jsonl'
 smoke_path.unlink(missing_ok=True)
-generate_answers(model, tok, eval_rows[:5], smoke_path, SYSTEM_PROMPT, 'S3')
+generate_answers(model, tok, eval_rows[:5], smoke_path, SYSTEM_PROMPT, S3_NAME)
 for a in read_jsonl(smoke_path):
     print('---', a['id'], 'durdu:', a['stopped_at_im_end'], 'token:', a['new_tokens'], '\\n', a['answer'][:600])
 """),
@@ -441,26 +455,26 @@ md("### Durma sayımı (validation, değerlendirme seti değil)\nRehber: 50–10
 code("""
 N_STOP = 10 if SMOKE else 100
 val_q = [{'id': r['id'], 'question': r['instruction']}
-         for r in read_jsonl(DATA / 'instruction_validation.jsonl')][:N_STOP]
-stop_path = EVAL / 'durma_sayimi_validation_S3.jsonl'
-generate_answers(model, tok, val_q, stop_path, SYSTEM_PROMPT, 'S3', max_new_tokens=cfg['generation']['max_new_tokens'])
+         for r in read_jsonl(DATA / f'instruction_validation{SUF}.jsonl')][:N_STOP]
+stop_path = EVAL / f'durma_sayimi_validation_{S3_NAME}.jsonl'
+generate_answers(model, tok, val_q, stop_path, SYSTEM_PROMPT, S3_NAME, max_new_tokens=cfg['generation']['max_new_tokens'])
 stops = list(read_jsonl(stop_path))
 n_stop = sum(a['stopped_at_im_end'] for a in stops)
-update_results(RESULTS, S3_validation_durma={'soru': len(stops), 'im_end_ile_duran': n_stop,
-               'ortalama_token': sum(a['new_tokens'] for a in stops) / len(stops)})
+update_results(RESULTS, **{f'{S3_NAME}_validation_durma': {'soru': len(stops), 'im_end_ile_duran': n_stop,
+               'ortalama_token': sum(a['new_tokens'] for a in stops) / len(stops)}})
 print(f'{n_stop} / {len(stops)} cevap kendiliğinden durdu')
 # Çoğu durmuyorsa: rehber 15. bölüm, "Loss eğrisi sağlıklı ama bütün cevaplar 512 token'da kesiliyor".
 """),
 md("### Bütün değerlendirme soruları"),
 code("""
-n = generate_answers(model, tok, eval_rows, EVAL / 'cevaplar_S3.jsonl', SYSTEM_PROMPT, 'S3',
+n = generate_answers(model, tok, eval_rows, EVAL / f'cevaplar_{S3_NAME}.jsonl', SYSTEM_PROMPT, S3_NAME,
                      max_new_tokens=cfg['generation']['max_new_tokens'])
-answers = list(read_jsonl(EVAL / 'cevaplar_S3.jsonl'))
+answers = list(read_jsonl(EVAL / f'cevaplar_{S3_NAME}.jsonl'))
 print(n, 'yeni;', len(answers), '/', len(eval_rows), '| <|im_end|> ile duran:', sum(a['stopped_at_im_end'] for a in answers))
 """),
 code("""
 del model; free_gpu()
-print(run_turkishmmlu(str(S3_PATH), 'S3'))
+print(run_turkishmmlu(str(S3_PATH), S3_NAME))
 """),
 md("### Canlı gösterim (sunum)\nSunumda yalnızca ilk üç kod hücresini (kurulum, ayar, `load`) çalıştırıp buraya geçin."),
 code("""

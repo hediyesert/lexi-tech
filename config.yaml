@@ -63,6 +63,8 @@ final:
   instruct_model: "Qwen/Qwen3-1.7B"         # S1
   smoke_model: "Qwen/Qwen3-0.6B-Base"       # Hafta 1 küçük deneme
   system_prompt: "Sen Türk mevzuatı konusunda stajyer avukatlara, hukuk öğrencilerine ve vatandaşlara Türkçe yardımcı olan bir asistansın."
+  # SFT verisi sürümü: "1.0" sunulan model; "1.1" uydurma atıf düzeltmesi adayı (scripts/26), ayrı klasörlere yazar.
+  sft_data_version: "1.0"
   generation:
     do_sample: false
     max_new_tokens: 512

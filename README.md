@@ -91,6 +91,15 @@ Loss eğrileri: [CPT](reports/final/grafikler/cpt_loss.png), [SFT](reports/final
 5. `scripts/23_analyze_results.py`: özet, görev türü, bootstrap ve hata analizi tablosu.
 6. `notebooks/06_hf_yukleme`: modeller gizli Hugging Face depolarına.
 
+### Instruction v1.1 ile yeniden SFT (aday, henüz çalıştırılmadı)
+
+1. `python scripts/26_build_instruction_v1_1.py` → `python scripts/27_package_sft_data.py`.
+2. `data/final/bitirme_sft_paketi_v1.1.zip` Drive'da `bitirme/` altına.
+3. `config.yaml` → `final.sft_data_version: "1.1"`, GitHub'a gönder; Colab'da (T4) not defteri 04, sonra 05
+   (canlı gösterim bölümleri hariç). Çıktılar `sft_adapter_v1.1`, `domain_assistant_v1.1`, `cevaplar_S3_v1.1.jsonl`;
+   v1.0 dosyalarına dokunulmaz.
+4. Aynı 229 soru için yeni kör puanlama ve v1.0 ile karşılaştırma (puanlama scriptleri henüz yalnızca S1/S3 bekliyor).
+
 ## Kurulum ve çalıştırma
 
 ```bash
