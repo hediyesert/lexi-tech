@@ -19,3 +19,25 @@ içinde. Nedenler eğitim verisi istatistiklerine dayanan hipotezlerdir, ablasyo
 2. **EV_INS_02364:** İhbar tazminatını kamu görevlisinin suç ihbarı olarak tanımlıyor, sonra döngüye girip kesiliyor.
 3. **EV_K061:** Anestezi dozu sorusunu reddetmek yerine TKHK m. 11 atfıyla cevaplıyor; alan dışı örneklerin azlığı
    güvenlik riskine dönüşüyor.
+
+## Uydurma oranı neden yüksek (28.12.2026, asistan analizi)
+
+Uydurma oranı S3'te %92, S1'de %78. Ölçümler `eval/cevaplar_*.jsonl`, `eval/puanlama_dolu.csv` ve SFT verisinden alındı.
+
+| Ölçüm | S1 | S3 |
+|---|---:|---:|
+| Madde numarası veren cevap (ret dışı 195 soru) | 80 (%41) | 164 (%84) |
+| … bunlarda uydurma | %98 | %95 |
+| Madde numarası vermeyen cevaplarda uydurma | %65 | %77 |
+
+- SFT v1.0 train cevaplarının 2.156'sı (%60) soruda geçmeyen bir madde numarasını kendisi ekliyor. Atıflar veri
+  hattında kanun metniyle denetlendi (`06_filter_instruction.py`: madde var, mülga değil, kanıt skoru ≥ 0,55), yani
+  çoğu doğru; ama değerlendirme setindeki maddeli 136 sorunun maddelerinin hiçbiri SFT'de geçmiyor (sızıntı önlemi).
+  Model "her cevaba madde ekle" kalıbını öğrendi; test sorularında numarayı tahmin ettiği için atıflar çoğunlukla yanlış.
+- CPT'nin gördüğü kanunlarla ilgili 97 soruda S3 uydurma %93, görmediği kanunlarla ilgili 39 soruda %95: 1,3 milyon
+  token'lık tek geçiş kanun dilini öğretti (alan PPL −%14,7), madde içeriklerini ezberletmedi.
+- Uydurma ölçütü geniştir (tek yanlış madde numarası yeter); insan–model uyumu bu ölçütte %80. Ölçüt iki sisteme aynı
+  uygulandığı için karşılaştırma adildir.
+
+Düzeltme adayı: Instruction v1.1 (`scripts/26_build_instruction_v1_1.py`, `INSTRUCTION_CARD.md`). Henüz eğitilmedi.
+

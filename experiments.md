@@ -672,3 +672,21 @@ iyileştirmeler: daha büyük ve kanun kapsamı dengeli CPT, SFT'de dengeli Evet
 - Dışarıdan kontrol: iki depo da oturum açmadan 401 veriyor, yani herkese açık değil.
 - Danışman adı (Asım Sinan Yüksel) kartlara yazıldı; HF'teki README'ler GitHub'daki kartlardan yenilendi (yalnızca `README.md`, model dosyaları değişmedi).
 - Kalan: danışmanı organizasyona `read` rolüyle eklemek.
+
+## 36. Instruction v1.1 Adayı: Uydurma Atıf Düzeltmesi (28.12.2026)
+
+- Soru: S3'ün uydurma oranı neden yüksek (%92)? Ölçüm: S3 cevaplarının %84'ü madde numarası veriyor (S1 %41),
+  bunların %95'i uydurma. SFT v1.0 train cevaplarının %60'ı soruda olmayan madde numarası ekliyor; değerlendirme
+  maddelerinin hiçbiri SFT'de yok. CPT'nin gördüğü kanunlarda uydurma %93, görmediklerinde %95.
+- İlk yorumum (atıflar doğrulanmamış) yanlıştı: `06_filter_instruction.py` atıfları kanun metniyle zaten denetliyor.
+  Sorun atıfların doğruluğu değil, modelin test sorularında numara üretme alışkanlığı.
+- `scripts/26_build_instruction_v1_1.py`: soruda olmayan atıfları cevaptan çıkarır (1.254 cevap), temizlenemeyenleri
+  atar (497), Evet/Hayır'ı eşitler (47 çıktı). Train 3.568 → 3.024, validation 216 → 188, test aynı.
+- İlk sürümde iki kusur bulundu ve düzeltildi: sıra sayısından sonra büyük harf ("63. Maddesi") ve kanun adı yazılmamış
+  atıfların ("Kanun'un 63. maddesi") kaçması. Denetim artık kanun adına bakmadan bütün madde numaralarını sayıyor.
+- `06_filter_instruction.py`: `datasketch` importu yalnızca yakın tekrar adımına taşındı (atıf çözücü başka scriptten
+  çağrılabilsin diye); davranış aynı.
+- Testler: `tests/test_instruction_v1_1.py` (6 kural), toplam 35 test geçti.
+- Eğitilmedi. Rehber 7. hafta yeni eğitim istemiyor ve GPU kotası dolu. Sonraki adım: v1.1 dosyalarını Drive'a
+  yükleyip SFT'yi ayrı klasörlerle (v1.0 modellerinin üzerine yazmadan) yeniden çalıştırmak, aynı 229 soruyla ölçmek.
+

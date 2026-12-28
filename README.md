@@ -165,4 +165,6 @@ ortamda tutulur. Paylaşım yeri: [belirlenecek].
 - Örnekler otomatik doğrulandı, hukukçu onayı yoktur.
 - Domain Corpus küçüktür (1,3 milyon token) ve yalnızca kanun metni içerir.
 - S3 cevaplarının yaklaşık dörtte biri 512 token'da kesilir. Cevap uzunluğu kör puanlamada sistemi ele verebilir.
+- S3 cevaplarının %84'ü madde numarası veriyor ve bunların %95'i uydurma; neden SFT verisinin atıf kalıbı. Düzeltme
+  adayı Instruction v1.1 hazır ama eğitilmedi ([INSTRUCTION_CARD.md](INSTRUCTION_CARD.md), [hata analizi](reports/final/hata_analizi.md)).
 - Proje tek kişiliktir. Puanların %96'sı danışman onayıyla model tabanlıdır; insan puanlaması yalnızca 20 satırdır.

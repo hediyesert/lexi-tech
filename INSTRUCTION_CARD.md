@@ -105,6 +105,28 @@ Elle yazılan şablonlarda aile (`family`) bazında ayrım yapıldı.
 - Asistan incelemesinde kanun metniyle çelişen kayıtlar bulundu, kalıntı hata olasılığı vardır. Hata oranı insan incelemesiyle ölçülmelidir.
 - Kanunun Ekim 2026 sürümüyle karşılaştırılır; önceki sürüme göre üretilmiş ve uyuşan cevaplar güncel kabul edilir.
 
+## v1.1-rc1 adayı (28.12.2026, henüz eğitilmedi)
+
+Amaç: S3'ün uydurma atıf eğilimini azaltmak (`reports/final/hata_analizi.md`). `scripts/26_build_instruction_v1_1.py`
+v1.0'dan türetir; yalnızca train ve validation değişir, test kümesi ve değerlendirme seti aynıdır.
+
+| | Train v1.0 | Train v1.1 |
+|---|---:|---:|
+| Örnek | 3.568 | 3.024 |
+| Soruda olmayan madde numarası veren cevap | 2.156 (%60) | 405 (%13, hepsi kural tabanlı madde bulma) |
+| Evet / Hayır ile başlayan | 168 / 92 | 63 / 63 |
+
+- Kaynak veri setinden gelen cevaplarda soruda geçmeyen atıflar çıkarıldı: 1.254 cevapta parantez içi atıf silindi
+  ya da "X m. N'e göre," cümle başı "Kanuna göre," yapıldı. Güvenle temizlenemeyen 497 örnek çıkarıldı.
+- "Evet" ile başlayan cevaplar "Hayır" sayısına indirildi (en düşük kanıt skorlu 47 örnek çıktı).
+- Soru doğrudan madde numarası soruyorsa temizlenen cevaba sabit bir not eklenir; notu asistan yazdı
+  (`v1_1_not_yazan=asistan`). Validation'da 1 örnekte, train'de hiçbirinde uygulandı.
+- Validation 216 → 188, test 216 (değişmedi). Toplam 3.428.
+- Onay alanları değişmedi (`verified=false`, `training_approved=false`). Kurallar `tests/test_instruction_v1_1.py`.
+- Bilinen etki: model madde numarası vermeyi büyük ölçüde bırakabilir; `madde_bulma` örnekleri (kanun metninden,
+  doğru) korunduğu için o görevde numara vermeye devam etmesi beklenir. Etki ancak yeniden SFT ve aynı 229 soruyla
+  ölçülerek bilinebilir.
+
 ## Lisans ve kullanım
 
 `rights_status=pending_review`. Yayıncı beyanı üst kaynakların haklarını kanıtlamaz. Ayrıntı:
@@ -114,3 +136,4 @@ Elle yazılan şablonlarda aile (`family`) bazında ayrım yapıldı.
 
 - v0.9 (27.10.2026): 124.510 kayıtlık teknik ön taslak.
 - v1.0-rc1 (31.10.2026): Kanun metnine bağlı 4.000 örnek, görev dengesi, sınır davranışı örnekleri.
+- v1.1-rc1 (28.12.2026): Uydurma atıf düzeltmesi adayı (yukarıdaki bölüm); eğitilmedi.

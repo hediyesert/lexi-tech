@@ -10,7 +10,6 @@ ayıklar ve insan incelemesinin yükünü azaltır.
 import re
 from collections import Counter, defaultdict
 
-from datasketch import MinHash, MinHashLSH
 
 from common import (
     WORD_CHARS,
@@ -307,6 +306,8 @@ def main():
         for record in group[1:]:
             reject(record, "alternative_answer")
     candidates = kept
+
+    from datasketch import MinHash, MinHashLSH  # yalnızca burada gerekir; atıf çözücü başka scriptlerden de çağrılır
 
     # Yakın tekrar: yalnızca soru metni, gerçek Jaccard ile doğrulanır.
     dedup = config["deduplication"]["minhash"]
