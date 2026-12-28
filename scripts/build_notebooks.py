@@ -75,7 +75,7 @@ BLOCK = cfg['perplexity']['block_tokens']
 
 eval_rows = list(read_jsonl(f'{REPO}/eval/eval_v1.0.jsonl'))[:N_EVAL]
 print('S0:', BASE, '| S1:', INSTRUCT, '| çıktı:', ROOT, '| soru:', len(eval_rows))
-print('GPU:', torch.cuda.get_device_name(0))
+assert torch.cuda.is_available(), ('GPU yok: Çalışma zamanı → Çalışma zamanı türünü değiştir → T4 GPU, sonra Çalışma zamanı → Bağlantıyı kes ve çalışma zamanını sil, yeniden bağlanıp hücreleri baştan çalıştırın. T4 seçiliyken de görüyorsanız GPU kotası dolmuştur.'); print('GPU:', torch.cuda.get_device_name(0))
 """),
 code("""
 from transformers import AutoModelForCausalLM, AutoTokenizer
