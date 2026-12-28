@@ -462,8 +462,9 @@ code("""
 del model; free_gpu()
 print(run_turkishmmlu(str(S3_PATH), 'S3'))
 """),
-md("### Canlı gösterim (sunum)"),
+md("### Canlı gösterim (sunum)\nSunumda yalnızca ilk üç kod hücresini (kurulum, ayar, `load`) çalıştırıp buraya geçin."),
 code("""
+S3_PATH = MODELS / 'domain_assistant_v1.0'   # önceki hücreler atlansa da çalışsın
 model, tok = load(str(S3_PATH))
 def sor(soru, max_new_tokens=512):
     x = tok(build_prompt(tok, SYSTEM_PROMPT, soru), return_tensors='pt', add_special_tokens=False).to(model.device)
