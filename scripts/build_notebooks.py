@@ -477,6 +477,27 @@ print(sor(eval_rows[0]['question']))
 code("""
 print(sor('Kiracıyım, ev sahibi depozitomu geri vermiyor. Ne yapabilirim?'))
 """),
+md("### Canlı gösterim, GPU yoksa (CPU)\nGPU kotası dolduysa yalnızca **ilk kod hücresini** (kurulum ve Drive) çalıştırıp buraya geçin. Model float32 olarak CPU'ya yüklenir (~7 GB RAM); kısa bir cevap 1–3 dakika sürer. Sayısal ayrıntılar GPU (float16) cevabından biraz farklı çıkabilir."),
+code("""
+from pathlib import Path
+import torch
+from transformers import AutoModelForCausalLM, AutoTokenizer
+from final_lib import build_prompt, final_config
+
+S3_PATH = Path('/content/drive/MyDrive/bitirme/models/domain_assistant_v1.0')
+SYSTEM_PROMPT = final_config()['system_prompt']
+tok = AutoTokenizer.from_pretrained(S3_PATH)
+model = AutoModelForCausalLM.from_pretrained(S3_PATH, dtype=torch.float32).eval()
+
+def sor(soru, max_new_tokens=256):
+    x = tok(build_prompt(tok, SYSTEM_PROMPT, soru), return_tensors='pt', add_special_tokens=False)
+    with torch.inference_mode():
+        y = model.generate(**x, do_sample=False, max_new_tokens=max_new_tokens,
+                           eos_token_id=tok.convert_tokens_to_ids('<|im_end|>'))
+    return tok.decode(y[0, x['input_ids'].shape[1]:], skip_special_tokens=True).strip()
+
+print(sor('2918 sayılı Karayolları Trafik Kanunu madde 97 ne diyor?'))
+"""),
 md("**Bitti mi?** `models/domain_assistant_v1.0` hazır, `cevaplar_S3.jsonl` her soru için bir cevap içeriyor, `sonuclar.json`'da `S3_turkishmmlu` var. Ardından `eval/` dosyalarını depoya kopyalayıp `scripts/22_build_scoring_sheet.py` çalıştırın."),
 ])
 
