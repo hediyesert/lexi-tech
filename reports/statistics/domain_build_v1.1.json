@@ -1,20 +1,43 @@
 {
   "version": "1.1-rc1",
-  "documents_new": 741,
+  "documents_new": 1246,
+  "documents_by_type": {
+    "kanun": 741,
+    "tuzuk": 110,
+    "bk_yonetmeligi": 145,
+    "khk": 36,
+    "ictuzuk": 4,
+    "cb_kararnamesi": 32,
+    "cb_yonetmeligi": 178
+  },
+  "tokens_new_by_type": {
+    "kanun": 8102442,
+    "tuzuk": 933349,
+    "bk_yonetmeligi": 1170463,
+    "khk": 224440,
+    "ictuzuk": 124314,
+    "cb_kararnamesi": 821672,
+    "cb_yonetmeligi": 2799106
+  },
   "documents_skipped": [],
   "chunks_train_v1_0": 738,
-  "chunks_train_new": 5107,
+  "chunks_train_new": 8772,
   "tokens_train_v1_0": 1294534,
-  "tokens_train_new": 8102036,
-  "tokens_train_total": 9396570,
+  "tokens_train_new": 14175786,
+  "tokens_train_total": 15470320,
   "validation_test": "v1.0 ile aynı (kopya)",
   "chunks_excluded": {
-    "amendment_table": 666,
+    "amendment_table": 928,
     "dil_af": 1,
-    "dil_de": 18,
-    "dil_sk": 1
+    "dil_de": 21,
+    "dil_sk": 1,
+    "dil_sw": 1,
+    "dil_en": 2,
+    "dil_bilinmiyor": 1,
+    "dil_so": 6,
+    "dil_hu": 2
   },
-  "chunks_mentioning_unknown_laws": 94,
+  "chunks_mentioning_unknown_laws": 141,
   "max_chunk_tokens": 2048,
   "tokenizer": "Qwen/Qwen2.5-3B-Instruct"
 }

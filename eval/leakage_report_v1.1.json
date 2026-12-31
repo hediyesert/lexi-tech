@@ -1,8 +1,8 @@
 {
   "ngram_words": 8,
   "eval_questions": 229,
-  "new_chunks": 5107,
-  "questions_with_overlap": 14,
+  "new_chunks": 8772,
+  "questions_with_overlap": 15,
   "overlap_by_task_type": {
     "hukuki_sonuc": 1,
     "yaptirim": 4,
@@ -10,17 +10,17 @@
     "usul_sure": 2,
     "kosul_unsur": 2,
     "karsilastirma": 1,
-    "madde_aciklama": 1,
+    "madde_aciklama": 2,
     "neden_sonuc": 1
   },
   "refusal_questions_with_overlap": [],
   "unknown_law_mentions_in_new_chunks": {
     "5275": 18,
-    "6100": 17,
-    "2918": 26,
-    "634": 15,
-    "6698": 18,
-    "5846": 18
+    "6100": 24,
+    "2918": 36,
+    "634": 33,
+    "6698": 32,
+    "5846": 24
   },
   "flagged": [
     {
@@ -53,14 +53,14 @@
       "question": "Meslek hastalığı nedir ve hangi kanunda tanımlanmıştır?",
       "fields": {
         "reference_answer": [
-          "law_4_193_chunk_00047",
-          "law_4_211_chunk_00006",
-          "law_5_2692_chunk_00010",
-          "law_5_2803_chunk_00012",
-          "law_5_3201_chunk_00001"
+          "cb_yonetmeligi_21_5_11361_chunk_00001",
+          "cb_yonetmeligi_21_5_20169431_chunk_00010",
+          "cb_yonetmeligi_21_5_20169487_chunk_00010",
+          "cb_yonetmeligi_21_5_715754_chunk_00003",
+          "cb_yonetmeligi_21_5_923809_chunk_00003"
         ]
       },
-      "chunks": 22
+      "chunks": 29
     },
     {
       "id": "EV_INS_01321",
@@ -140,6 +140,17 @@
       "chunks": 4
     },
     {
+      "id": "EV_K003",
+      "task_type": "madde_aciklama",
+      "question": "TBK’nın 344. maddesine göre kira artış oranı nasıl belirlenir?",
+      "fields": {
+        "reference_answer": [
+          "cb_yonetmeligi_21_5_20169703_chunk_00002"
+        ]
+      },
+      "chunks": 1
+    },
+    {
       "id": "EV_K005",
       "task_type": "madde_aciklama",
       "question": "TCK’nın 125. maddesine göre hakaret suçu hangi durumlarda oluşur?",
@@ -183,14 +194,14 @@
       "question": "Başkasına ait banka kartını izinsiz kullanan kişi hangi suçtan sorumlu tutulabilir?",
       "fields": {
         "reference_answer": [
+          "khk_4_5_320_chunk_00004",
           "law_3_7258_chunk_00002",
           "law_5_2863_chunk_00019",
           "law_5_2873_chunk_00005",
-          "law_5_5607_chunk_00002",
-          "law_5_5977_chunk_00006"
+          "law_5_5607_chunk_00002"
         ]
       },
-      "chunks": 12
+      "chunks": 13
     },
     {
       "id": "EV_K055",
@@ -198,10 +209,11 @@
       "question": "Apartmanda çoğunluk istemediği hâlde bir daire sahibi evini Airbnb üzerinden kiraya verebilir mi?",
       "fields": {
         "reference_answer": [
+          "cb_yonetmeligi_21_5_20059207_chunk_00035",
           "law_5_3572_chunk_00001"
         ]
       },
-      "chunks": 1
+      "chunks": 2
     }
   ],
   "decision": "bekliyor (kullanıcı)"

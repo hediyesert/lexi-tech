@@ -1,4 +1,7 @@
-"""Domain Corpus v1.1 adayını kurar: v1.0 + mevzuat.gov.tr'den ek kanunlar.
+"""Domain Corpus v1.1 adayını kurar: v1.0 + mevzuat.gov.tr'den ek mevzuat.
+
+Ek mevzuat: 741 kanun ile tüzük, içtüzük, CB ve BK yönetmelikleri, KHK ve
+CB kararnameleri (envanterde `document_type`).
 
 Girdi : reports/sources/legislation_inventory_v1.1.csv (28_fetch_legislation_v1_1.py)
         data/final/{train,validation,test}.jsonl (v1.0 chunk'ları)
@@ -51,12 +54,22 @@ def load_module(name, filename):
 clean = load_module("clean_v1", "03b_clean_legislation.py")
 build = load_module("build_v1", "05_build_domain_corpus.py")
 
-TABLE = re.compile(r"(?m)^\d+ SAYILI (?:KANUNA|KANUN HÜKMÜNDE KARARNAMEYE) EK VE DEĞİŞİKLİK GETİREN")
+TABLE = re.compile(
+    r"(?m)^.{0,120}(?:KANUNA|KARARNAMEYE|YÖNETMELİĞE|TÜZÜĞE|NİZAMNAMEYE|İÇTÜZÜĞE)\s+EK\s+VE\s+DEĞİŞİKLİK\s+GETİREN"
+)
 UNINCORPORATED = re.compile(r"(?m)^.{0,60}SAYILI KANUNA İŞLENEMEYEN HÜKÜMLER")
 YEAR = re.compile(r"Kabul Tarihi\s*:\s*\d{1,2}/\d{1,2}/(\d{4})")
 MIN_CHARS_PER_PAGE = 200
 # Ret eğitiminde ve değerlendirmede "bilmiyorum" beklenen kanunlar.
 UNKNOWN_LAWS = ("6100", "6698", "5846", "2918", "634", "5275")
+
+
+def document_id(row):
+    """Kanunlar v1.0 adıyla (law_<tertip>_<no>); diğer türler tür ve tür kodunu da taşır."""
+    kind = row.get("document_type") or "kanun"
+    if kind == "kanun":
+        return f"law_{row['tertip']}_{row['law_number']}"
+    return f"{kind}_{row['mevzuat_tur']}_{row['tertip']}_{row['law_number']}"
 
 
 def language(text):
@@ -134,7 +147,7 @@ def main():
         path = path_of(row["file"])
         if sha256_file(path) != row["sha256"]:
             raise ValueError(f"Ham PDF değişmiş: {path}")
-        doc = f"law_{row['tertip']}_{row['law_number']}"
+        doc = document_id(row)
         text, pages, scanned = extract(path)
         if scanned:
             skipped.append({"document_id": doc, "reason": "taranmis_pdf", "pages": pages})
@@ -162,7 +175,7 @@ def main():
             "source": "mevzuat.gov.tr",
             "url": row["source_url"],
             "language": "tr",
-            "document_type": "kanun",
+            "document_type": row.get("document_type") or "kanun",
             "publication_year": int(year.group(1)) if year else None,
             "access_date": row["retrieved"],
             "subtopic": "diger_mevzuat",
@@ -191,6 +204,7 @@ def main():
                     "law_number": row["law_number"],
                     "source": "mevzuat.gov.tr",
                     "url": row["source_url"],
+                    "document_type": row.get("document_type") or "kanun",
                     "language": language(body),
                     "subtopic": "diger_mevzuat",
                     "split": "train",
@@ -227,6 +241,8 @@ def main():
     write_json(path_of(config["paths"]["reports"], "statistics/domain_build_v1.1.json"), {
         "version": VERSION,
         "documents_new": len(documents),
+        "documents_by_type": dict(Counter(d["document_type"] for d in documents)),
+        "tokens_new_by_type": dict(sum((Counter({c["document_type"]: c["token_count"]}) for c in new_chunks), Counter())),
         "documents_skipped": skipped,
         "chunks_train_v1_0": len(v10_train),
         "chunks_train_new": len(new_chunks),

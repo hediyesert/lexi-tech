@@ -3,7 +3,11 @@
 Girdi : reports/sources/legislation_candidates_v1.1.csv
         (yürürlükteki kanunlar; mevcut 12 kanun, ret eğitimindeki 6 kanun
         ve yalnızca değişiklik/onay kanunları çıkarılmış hâli)
-Çıktı : data/raw/legislation_v1.1/<tertip>_<no>.pdf  (git dışı)
+        reports/sources/legislation_candidates_v1.1_ek.csv
+        (tüzük, içtüzük, CB ve BK yönetmelikleri, KHK, CB kararnameleri;
+        ret kanunlarına bağlı 3 belge çıkarılmış hâli)
+Çıktı : data/raw/legislation_v1.1/<tertip>_<no>.pdf  (kanun; git dışı)
+        data/raw/legislation_v1.1/<tur>_<tertip>_<no>.pdf  (diğer türler)
         reports/sources/legislation_inventory_v1.1.csv  (SHA-256 envanteri)
 
 Siteyi yormamak için istekler arasında en az 1 saniye beklenir.
@@ -17,7 +21,8 @@ from datetime import date
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-CANDIDATES = ROOT / "reports/sources/legislation_candidates_v1.1.csv"
+CANDIDATES = (ROOT / "reports/sources/legislation_candidates_v1.1.csv",
+              ROOT / "reports/sources/legislation_candidates_v1.1_ek.csv")
 OUT_DIR = ROOT / "data/raw/legislation_v1.1"
 INVENTORY = ROOT / "reports/sources/legislation_inventory_v1.1.csv"
 DELAY = 1.0
@@ -45,10 +50,13 @@ def fetch(url, dest):
 
 def main():
     OUT_DIR.mkdir(parents=True, exist_ok=True)
-    rows = list(csv.DictReader(open(CANDIDATES, encoding="utf-8")))
+    rows = [row for path in CANDIDATES if path.exists()
+            for row in csv.DictReader(open(path, encoding="utf-8"))]
     inventory, errors = [], []
     for i, row in enumerate(rows, 1):
-        dest = OUT_DIR / f"{row['tertip']}_{row['law_number']}.pdf"
+        tur = row.get("mevzuat_tur", "1")
+        stem = f"{row['tertip']}_{row['law_number']}" if tur == "1" else f"{tur}_{row['tertip']}_{row['law_number']}"
+        dest = OUT_DIR / f"{stem}.pdf"
         if not dest.exists():
             for attempt in range(3):
                 try:
@@ -64,6 +72,8 @@ def main():
             inventory.append({
                 "law_number": row["law_number"],
                 "tertip": row["tertip"],
+                "mevzuat_tur": tur,
+                "document_type": row.get("document_type", "kanun"),
                 "title": row["title"],
                 "source_url": row["url"],
                 "file": str(dest.relative_to(ROOT)),
