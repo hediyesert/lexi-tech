@@ -53,7 +53,17 @@ DRIVE = Path('/content/drive/MyDrive/bitirme')
 DATA = DRIVE / 'data/final'                      # vizeden gelen altı dosya
 ROOT = DRIVE / ('deneme' if SMOKE else '')        # deneme çıktıları asıl çıktılara karışmaz
 EVAL, MODELS = ROOT / 'eval', ROOT / 'models'
-CPT_DIR = ROOT / 'data/final' if SMOKE else DATA
+# Veri sürümleri (config.yaml → final.cpt_data_version, final.sft_data_version). 1.0 sunulan modeldir;
+# 1.1 adayları ayrı dosya ve klasörlere yazar, v1.0 çıktılarının üzerine yazmaz.
+CPT_V, SFT_V = cfg['cpt_data_version'], cfg['sft_data_version']
+CSUF = '' if CPT_V == '1.0' else f'_v{CPT_V}'      # CPT çıktıları ve S2
+SUF = '' if SFT_V == '1.0' else f'_v{SFT_V}'       # SFT veri dosyaları
+RSUF = (f'_cpt{CPT_V}' if CSUF else '') + SUF      # SFT çıktıları ve S3 (iki sürüme de bağlı)
+S2_NAME, S3_NAME = 'S2' + CSUF, 'S3' + RSUF
+S2_DIR = MODELS / f'domain_base_v{CPT_V}'
+S3_DIR = MODELS / (f'domain_assistant{RSUF}' if RSUF else 'domain_assistant_v1.0')
+DOMAIN_DIR = DATA / f'domain_v{CPT_V}' if CSUF else DATA            # alan corpus'u (train/validation/test)
+CPT_DIR = (ROOT / 'data/final' if SMOKE else DATA) / (f'cpt_v{CPT_V}' if CSUF else '')
 for p in (DATA, EVAL, MODELS, CPT_DIR):
     p.mkdir(parents=True, exist_ok=True)
 
@@ -70,22 +80,23 @@ if SUF and not (DATA / f'instruction_train{SUF}.jsonl').exists() and PAKET_SFT.e
     zipfile.ZipFile(PAKET_SFT).extractall(DATA)
 missing += [f'instruction_{k}{SUF}' for k in ('train', 'validation') if SUF
             and not (DATA / f'instruction_{k}{SUF}.jsonl').exists()]
+PAKET_CPT = DRIVE / f'bitirme_cpt_paketi{CSUF}.zip'      # v1.1 için: scripts/31_package_cpt_data.py
+if CSUF and not (DOMAIN_DIR / 'train.jsonl').exists() and PAKET_CPT.exists():
+    import zipfile
+    zipfile.ZipFile(PAKET_CPT).extractall(DATA)
+missing += [f'domain_v{CPT_V}/{k}' for k in ('train', 'validation', 'test') if CSUF
+            and not (DOMAIN_DIR / f'{k}.jsonl').exists()]
 assert not missing, f'Drive bitirme/data/final/ içinde eksik: {missing}'
 
 BASE = cfg['smoke_model'] if SMOKE else cfg['base_model']          # S0
 INSTRUCT = 'Qwen/Qwen3-0.6B' if SMOKE else cfg['instruct_model']   # S1
 SYSTEM_PROMPT = cfg['system_prompt']                               # dönem boyunca değişmez
 RESULTS = EVAL / 'sonuclar.json'
-# SFT verisi sürümü (config.yaml final.sft_data_version). 1.0 sunulan modeldir; 1.1 ayrı dosya ve klasörlere yazar,
-# v1.0 çıktılarının üzerine yazmaz.
-SFT_V = cfg['sft_data_version']
-SUF = '' if SFT_V == '1.0' else f'_v{SFT_V}'
-S3_NAME = 'S3' + SUF
 N_DOCS, N_EXAMPLES, N_EVAL, MMLU_LIMIT = (50, 100, 10, 20) if SMOKE else (None, None, None, None)
 BLOCK = cfg['perplexity']['block_tokens']
 
 eval_rows = list(read_jsonl(f'{REPO}/eval/eval_v1.0.jsonl'))[:N_EVAL]
-print('S0:', BASE, '| S1:', INSTRUCT, '| çıktı:', ROOT, '| soru:', len(eval_rows))
+print('S0:', BASE, '| S1:', INSTRUCT, '| çıktı:', ROOT, '| soru:', len(eval_rows), '| CPT v' + CPT_V, '| SFT v' + SFT_V)
 assert torch.cuda.is_available(), ('GPU yok: Çalışma zamanı → Çalışma zamanı türünü değiştir → T4 GPU, sonra Çalışma zamanı → Bağlantıyı kes ve çalışma zamanını sil, yeniden bağlanıp hücreleri baştan çalıştırın. T4 seçiliyken de görüyorsanız GPU kotası dolmuştur.'); print('GPU:', torch.cuda.get_device_name(0))
 """),
 code("""
@@ -169,13 +180,16 @@ md("**Bitti mi?** `sonuclar.json` içinde S0'ın üç sayısı ve S1'in TurkishM
 write("02_cpt.ipynb", """
 # Adım 3–4 – CPT verisi ve CPT eğitimi
 %90 alan + %10 genel Türkçe (replay). S0 üzerine LoRA r=32. Çıktı: `models/cpt_adapter`.
+Corpus sürümü `config.yaml` → `final.cpt_data_version`: `1.0` sunulan model (~1,6M token), `1.1` ek kanunlarla
+~20M token adayı (`data/final/domain_v1.1` → `cpt_run_v1.1`, `cpt_adapter_v1.1`; v1.0 klasörlerine dokunmaz,
+T4'te tahminen 7 saat).
 """, [
 md("### 3. CPT verisi"),
 code("""
 tok = AutoTokenizer.from_pretrained(BASE)
-summary_path = EVAL / 'cpt_veri_ozeti.json'
+summary_path = EVAL / f'cpt_veri_ozeti{CSUF}.json'
 if not (CPT_DIR / 'cpt_train.jsonl').exists():
-    summary = build_cpt_files(cfg, tok, DATA, CPT_DIR, EVAL / 'genel_test.jsonl', max_docs=N_DOCS)
+    summary = build_cpt_files(cfg, tok, DOMAIN_DIR, CPT_DIR, EVAL / 'genel_test.jsonl', max_docs=N_DOCS)
     summary_path.write_text(json.dumps(summary, ensure_ascii=False, indent=2))
 summary = json.loads(summary_path.read_text())
 print(json.dumps(summary, ensure_ascii=False, indent=2))
@@ -201,7 +215,7 @@ print('tahmini adım:', est_steps, '| eval/save aralığı:', EVAL_STEPS)
 
 model = AutoModelForCausalLM.from_pretrained(BASE, dtype=torch.float16)
 args = SFTConfig(
-    output_dir=str(MODELS / 'cpt_run'),
+    output_dir=str(MODELS / f'cpt_run{CSUF}'),
     dataset_text_field='text',
     max_length=1024, packing=True, packing_strategy='wrapped',
     per_device_train_batch_size=4, per_device_eval_batch_size=4, gradient_accumulation_steps=4,
@@ -217,7 +231,7 @@ trainer.model.print_trainable_parameters()   # birkaç on milyon olmalı; 0 ise 
 """),
 code("""
 %load_ext tensorboard
-%tensorboard --logdir {MODELS}/cpt_run
+%tensorboard --logdir {MODELS}/cpt_run{CSUF}
 """),
 code("""
 # Oturum koptuysa: ayar hücrelerini ve yukarıdaki hücreyi çalıştırıp RESUME = True yapın.
@@ -225,13 +239,14 @@ RESUME = False
 import time; t0 = time.time()
 trainer.train(resume_from_checkpoint=RESUME)
 sure_dk = (time.time() - t0) / 60
-trainer.save_model(str(MODELS / 'cpt_adapter'))
-save_loss_curve(trainer.state.log_history, MODELS / 'cpt_loss.png', 'CPT loss (Qwen3-1.7B-Base, LoRA r=32)')
+trainer.save_model(str(MODELS / f'cpt_adapter{CSUF}'))
+save_loss_curve(trainer.state.log_history, MODELS / f'cpt_loss{CSUF}.png', f'CPT loss (Qwen3-1.7B-Base, LoRA r=32, corpus v{CPT_V})')
 last_eval = [h['eval_loss'] for h in trainer.state.log_history if 'eval_loss' in h]
 info = {'sure_dakika_bu_oturum': round(sure_dk, 1), 'adim': trainer.state.global_step,
         'son_egitim_loss': [h['loss'] for h in trainer.state.log_history if 'loss' in h][-1],
-        'son_dogrulama_loss': last_eval[-1] if last_eval else None, 'eval_steps': EVAL_STEPS, **summary}
-(EVAL / 'cpt_egitim_ozeti.json').write_text(json.dumps(info, ensure_ascii=False, indent=2))
+        'son_dogrulama_loss': last_eval[-1] if last_eval else None, 'eval_steps': EVAL_STEPS,
+        'cpt_veri_surumu': CPT_V, **summary}
+(EVAL / f'cpt_egitim_ozeti{CSUF}.json').write_text(json.dumps(info, ensure_ascii=False, indent=2))
 print(info)
 """),
 md("**Bitti mi?** `models/cpt_adapter` kayıtlı, `models/cpt_loss.png` saklandı. Eğriyi rehberin 9. bölümündeki şekillerle karşılaştırın, süreyi/token sayılarını/son loss'ları `experiments.md`'ye yazın."),
@@ -241,14 +256,16 @@ md("**Bitti mi?** `models/cpt_adapter` kayıtlı, `models/cpt_loss.png` sakland�
 write("03_domain_base.ipynb", """
 # Adım 5 – Domain Base v1.0 (S2): merge ve ölçüm
 S0 + `cpt_adapter` → `models/domain_base_v1.0`. Perplexity ve TurkishMMLU, S0 ile aynı metin ve ayarlarla ölçülür.
+`final.cpt_data_version: "1.1"` ile `cpt_adapter_v1.1` → `domain_base_v1.1`, sonuçlar `S2_v1.1_*` anahtarlarına yazılır.
+Alan perplexity'si iki sürümde de aynı v1.0 test belgeleriyle ölçülür.
 """, [
 code("""
 from peft import PeftModel
-S2_PATH = MODELS / 'domain_base_v1.0'
+S2_PATH = S2_DIR
 if not S2_PATH.exists():
     tok = AutoTokenizer.from_pretrained(BASE)
     base = AutoModelForCausalLM.from_pretrained(BASE, dtype=torch.float16)
-    merged = PeftModel.from_pretrained(base, str(MODELS / 'cpt_adapter')).merge_and_unload()
+    merged = PeftModel.from_pretrained(base, str(MODELS / f'cpt_adapter{CSUF}')).merge_and_unload()
     merged.save_pretrained(S2_PATH); tok.save_pretrained(S2_PATH)
     del base, merged; free_gpu()
 print(sorted(p.name for p in S2_PATH.iterdir()))
@@ -258,11 +275,11 @@ model, tok = load(str(S2_PATH))
 domain, general = ppl_texts()
 alan = perplexity(model, tok, domain, BLOCK)
 genel = perplexity(model, tok, general, BLOCK)
-update_results(RESULTS, S2_alan_ppl=round(alan['ppl'], 3), S2_genel_ppl=round(genel['ppl'], 3),
-               S2_ppl_ayrinti={'alan': alan, 'genel': genel})
+update_results(RESULTS, **{f'{S2_NAME}_alan_ppl': round(alan['ppl'], 3), f'{S2_NAME}_genel_ppl': round(genel['ppl'], 3),
+                            f'{S2_NAME}_ppl_ayrinti': {'alan': alan, 'genel': genel}})
 r = json.loads(RESULTS.read_text())
-print('alan PPL  S0 → S2:', r.get('S0_alan_ppl'), '→', r['S2_alan_ppl'])
-print('genel PPL S0 → S2:', r.get('S0_genel_ppl'), '→', r['S2_genel_ppl'])
+print(f'alan PPL  S0 → {S2_NAME}:', r.get('S0_alan_ppl'), '→', r[f'{S2_NAME}_alan_ppl'])
+print(f'genel PPL S0 → {S2_NAME}:', r.get('S0_genel_ppl'), '→', r[f'{S2_NAME}_genel_ppl'])
 """),
 md("### Cümle tamamlama (sunum için örnek; kanıt perplexity'dir)"),
 code("""
@@ -283,11 +300,11 @@ def complete(model, tok):
 s2 = complete(model, tok); del model; free_gpu()
 model, tok = load(BASE); s0 = complete(model, tok); del model; free_gpu()
 rows = [{'girdi': p, 'S0': a, 'S2': b} for p, a, b in zip(PROMPTS, s0, s2)]
-write_jsonl(EVAL / 'cumle_tamamlama.jsonl', rows)
+write_jsonl(EVAL / f'cumle_tamamlama{CSUF}.jsonl', rows)
 for r in rows: print(f"\\n> {r['girdi']}\\nS0: {r['S0']}\\nS2: {r['S2']}")
 """),
 code("""
-print(run_turkishmmlu(str(S2_PATH), 'S2'))
+print(run_turkishmmlu(str(S2_PATH), S2_NAME))
 """),
 md("**Bitti mi?** `models/domain_base_v1.0` hazır, `sonuclar.json`'da S2'nin üç sayısı var. Alan PPL düşmediyse önce loss eğrisine, sonra merge edilmiş modeli ölçtüğünüze bakın."),
 ])
@@ -301,7 +318,7 @@ Veri sürümü `config.yaml` → `final.sft_data_version`: `1.0` sunulan model, 
 """, [
 code("""
 from datasets import Dataset
-S2_PATH = str(MODELS / 'domain_base_v1.0')
+S2_PATH = str(S2_DIR)   # CPT sürümüne göre domain_base_v1.0 veya v1.1
 
 def to_messages(r):
     return {'messages': [{'role': 'system', 'content': SYSTEM_PROMPT},
@@ -339,7 +356,7 @@ from trl import SFTConfig, SFTTrainer
 SFT_EVAL_STEPS = 5 if SMOKE else 50   # küçük denemede 100 örnek ~14 adım eder
 model = AutoModelForCausalLM.from_pretrained(S2_PATH, dtype=torch.float16)
 args = SFTConfig(
-    output_dir=str(MODELS / f'sft_run{SUF}'),
+    output_dir=str(MODELS / f'sft_run{RSUF}'),
     assistant_only_loss=True, eos_token='<|im_end|>', packing=False,
     max_length=1024, per_device_train_batch_size=4, per_device_eval_batch_size=4,
     gradient_accumulation_steps=4, num_train_epochs=2, learning_rate=1e-4,
@@ -385,19 +402,19 @@ assert tok.decode(learned).rstrip().endswith('<|im_end|>'), 'Model durmayı öğ
 """),
 code("""
 %load_ext tensorboard
-%tensorboard --logdir {MODELS}/sft_run{SUF}
+%tensorboard --logdir {MODELS}/sft_run{RSUF}
 """),
 code("""
 RESUME = False
 import time; t0 = time.time()
 trainer.train(resume_from_checkpoint=RESUME)
-trainer.save_model(str(MODELS / f'sft_adapter{SUF}'))
-save_loss_curve(trainer.state.log_history, MODELS / f'sft_loss{SUF}.png', f'SFT loss (Domain Base v1.0, LoRA r=16, veri v{SFT_V})')
+trainer.save_model(str(MODELS / f'sft_adapter{RSUF}'))
+save_loss_curve(trainer.state.log_history, MODELS / f'sft_loss{RSUF}.png', f'SFT loss (Domain Base v{CPT_V}, LoRA r=16, veri v{SFT_V})')
 info = {'sure_dakika_bu_oturum': round((time.time() - t0) / 60, 1), 'adim': trainer.state.global_step,
         'secilen_checkpoint': trainer.state.best_model_checkpoint, 'en_iyi_dogrulama_loss': trainer.state.best_metric,
         'ornek_train': len(train_ds), 'ornek_validation': len(val_ds), 'egitilen_parametre': trainable,
-        'im_end_satiri_egitildi': True, 'sft_veri_surumu': SFT_V}
-(EVAL / f'sft_egitim_ozeti{SUF}.json').write_text(json.dumps(info, ensure_ascii=False, indent=2))
+        'im_end_satiri_egitildi': True, 'sft_veri_surumu': SFT_V, 'cpt_veri_surumu': CPT_V}
+(EVAL / f'sft_egitim_ozeti{RSUF}.json').write_text(json.dumps(info, ensure_ascii=False, indent=2))
 print(info)
 """),
 md("**Bitti mi?** `models/sft_adapter` (v1.1'de `sft_adapter_v1.1`) hazır, `models/sft_loss.png` saklandı, seçilen checkpoint `experiments.md`'ye yazıldı."),
@@ -412,12 +429,12 @@ Son bölüm final sunumundaki canlı gösterim içindir (her zaman v1.0 modeli).
 """, [
 code("""
 from peft import PeftModel
-S2_PATH, S3_PATH = MODELS / 'domain_base_v1.0', MODELS / f'domain_assistant_v{SFT_V}'
+S2_PATH, S3_PATH = S2_DIR, S3_DIR
 if not S3_PATH.exists():
     tok = AutoTokenizer.from_pretrained(S2_PATH)
     tok.chat_template = AutoTokenizer.from_pretrained(INSTRUCT).chat_template   # SFT'de kullanılan şablon (04'e bakın)
     base = AutoModelForCausalLM.from_pretrained(S2_PATH, dtype=torch.float16)
-    merged = PeftModel.from_pretrained(base, str(MODELS / f'sft_adapter{SUF}')).merge_and_unload()
+    merged = PeftModel.from_pretrained(base, str(MODELS / f'sft_adapter{RSUF}')).merge_and_unload()
     im_end = tok.convert_tokens_to_ids('<|im_end|>')
     merged.generation_config.eos_token_id = im_end
     merged.save_pretrained(S3_PATH); tok.save_pretrained(S3_PATH)

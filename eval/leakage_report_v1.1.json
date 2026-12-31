@@ -1,0 +1,208 @@
+{
+  "ngram_words": 8,
+  "eval_questions": 229,
+  "new_chunks": 5107,
+  "questions_with_overlap": 14,
+  "overlap_by_task_type": {
+    "hukuki_sonuc": 1,
+    "yaptirim": 4,
+    "tanim_aciklama": 2,
+    "usul_sure": 2,
+    "kosul_unsur": 2,
+    "karsilastirma": 1,
+    "madde_aciklama": 1,
+    "neden_sonuc": 1
+  },
+  "refusal_questions_with_overlap": [],
+  "unknown_law_mentions_in_new_chunks": {
+    "5275": 18,
+    "6100": 17,
+    "2918": 26,
+    "634": 15,
+    "6698": 18,
+    "5846": 18
+  },
+  "flagged": [
+    {
+      "id": "EV_INS_00194",
+      "task_type": "hukuki_sonuc",
+      "question": "İdari Yargılama Usulü Kanunu'na (İYUK) göre adli tatil süreleri nasıl etkiler ve nöbetçi mahkemeler hangi işleri görür?",
+      "fields": {
+        "reference_answer": [
+          "law_5_2247_chunk_00004"
+        ]
+      },
+      "chunks": 1
+    },
+    {
+      "id": "EV_INS_00466",
+      "task_type": "yaptirim",
+      "question": "CMK madde 137'ye göre telekomünikasyon hizmeti veren kurum ve kuruluşların yetkililerinin, iletişimin tespiti, dinlenmesi veya kayda alınması işlemlerinin yapılması istemini yerine getirmemesi halinde ne gibi bir yaptırım uygulanabilir?",
+      "fields": {
+        "reference_answer": [
+          "law_3_2559_chunk_00010",
+          "law_5_2803_chunk_00014",
+          "law_5_2937_chunk_00004"
+        ]
+      },
+      "chunks": 3
+    },
+    {
+      "id": "EV_INS_00581",
+      "task_type": "tanim_aciklama",
+      "question": "Meslek hastalığı nedir ve hangi kanunda tanımlanmıştır?",
+      "fields": {
+        "reference_answer": [
+          "law_4_193_chunk_00047",
+          "law_4_211_chunk_00006",
+          "law_5_2692_chunk_00010",
+          "law_5_2803_chunk_00012",
+          "law_5_3201_chunk_00001"
+        ]
+      },
+      "chunks": 22
+    },
+    {
+      "id": "EV_INS_01321",
+      "task_type": "usul_sure",
+      "question": "TBMM Genel Kurulu'nda HSK üyelerinin seçimi için gerekli olan oy oranları nelerdir ve bu oranlara ulaşılamazsa hangi yönteme başvurulur?",
+      "fields": {
+        "reference_answer": [
+          "law_5_6087_chunk_00007"
+        ]
+      },
+      "chunks": 1
+    },
+    {
+      "id": "EV_INS_03587",
+      "task_type": "usul_sure",
+      "question": "HAGB kararı verilmesi halinde sanık ne kadar süreyle denetim süresine tabi tutulur? Bu süre içinde hangi yükümlülükler belirlenebilir?",
+      "fields": {
+        "reference_answer": [
+          "law_5_5402_chunk_00005"
+        ]
+      },
+      "chunks": 1
+    },
+    {
+      "id": "EV_INS_03600",
+      "task_type": "kosul_unsur",
+      "question": "Anayasa m. 68/4'e göre bir siyasi partinin taşıyamayacağı nitelikler nelerdir?",
+      "fields": {
+        "reference_answer": [
+          "law_5_2820_chunk_00016"
+        ]
+      },
+      "chunks": 1
+    },
+    {
+      "id": "EV_INS_03633",
+      "task_type": "yaptirim",
+      "question": "İrtikap suçunun ikna suretiyle işlenmesi durumunda fail kamu görevlisi için öngörülen hapis cezası nedir?",
+      "fields": {
+        "reference_answer": [
+          "law_3_1262_chunk_00003",
+          "law_4_298_chunk_00036",
+          "law_4_298_chunk_00039",
+          "law_4_298_chunk_00040",
+          "law_5_2911_chunk_00005"
+        ]
+      },
+      "chunks": 14
+    },
+    {
+      "id": "EV_INS_03722",
+      "task_type": "tanim_aciklama",
+      "question": "TCK m.210/2'ye göre gerçeğe aykırı belge düzenleyen sağlık mesleği mensuplarının alacağı ceza nedir?",
+      "fields": {
+        "reference_answer": [
+          "law_3_431_chunk_00001",
+          "law_3_6183_chunk_00021",
+          "law_4_298_chunk_00036",
+          "law_4_298_chunk_00037",
+          "law_4_298_chunk_00038"
+        ]
+      },
+      "chunks": 17
+    },
+    {
+      "id": "EV_INS_03901",
+      "task_type": "karsilastirma",
+      "question": "TCK Madde 182(1) ve TCK Madde 182(2) uyarınca çevrenin taksirle kirletilmesi suçları arasındaki temel farklar ve bu farklara bağlı olarak öngörülen cezai yaptırımlar nelerdir?",
+      "fields": {
+        "reference_answer": [
+          "law_3_1262_chunk_00003",
+          "law_5_3713_chunk_00002",
+          "law_5_6222_chunk_00007",
+          "law_5_7405_chunk_00013"
+        ]
+      },
+      "chunks": 4
+    },
+    {
+      "id": "EV_K005",
+      "task_type": "madde_aciklama",
+      "question": "TCK’nın 125. maddesine göre hakaret suçu hangi durumlarda oluşur?",
+      "fields": {
+        "reference_answer": [
+          "law_5_5199_chunk_00009",
+          "law_5_6415_chunk_00004",
+          "law_5_7262_chunk_00002"
+        ]
+      },
+      "chunks": 3
+    },
+    {
+      "id": "EV_K024",
+      "task_type": "neden_sonuc",
+      "question": "Trafik kazasından üç yıl sonra açılan tazminat davası neden zamanaşımına uğrayabilir?",
+      "fields": {
+        "reference_answer": [
+          "law_5_2872_chunk_00018",
+          "law_5_7223_chunk_00002"
+        ]
+      },
+      "chunks": 2
+    },
+    {
+      "id": "EV_K036",
+      "task_type": "yaptirim",
+      "question": "Bir kişi sosyal medyada hakaret ederse hangi cezayla karşılaşabilir?",
+      "fields": {
+        "reference_answer": [
+          "law_5_5199_chunk_00009",
+          "law_5_6415_chunk_00004",
+          "law_5_7262_chunk_00002"
+        ]
+      },
+      "chunks": 3
+    },
+    {
+      "id": "EV_K039",
+      "task_type": "yaptirim",
+      "question": "Başkasına ait banka kartını izinsiz kullanan kişi hangi suçtan sorumlu tutulabilir?",
+      "fields": {
+        "reference_answer": [
+          "law_3_7258_chunk_00002",
+          "law_5_2863_chunk_00019",
+          "law_5_2873_chunk_00005",
+          "law_5_5607_chunk_00002",
+          "law_5_5977_chunk_00006"
+        ]
+      },
+      "chunks": 12
+    },
+    {
+      "id": "EV_K055",
+      "task_type": "kosul_unsur",
+      "question": "Apartmanda çoğunluk istemediği hâlde bir daire sahibi evini Airbnb üzerinden kiraya verebilir mi?",
+      "fields": {
+        "reference_answer": [
+          "law_5_3572_chunk_00001"
+        ]
+      },
+      "chunks": 1
+    }
+  ],
+  "decision": "bekliyor (kullanıcı)"
+}

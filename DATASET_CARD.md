@@ -73,7 +73,7 @@ Parçalama madde sınırlarını ve üst sınır olarak 2.048 token gözetir. Ma
 
 ## Lisans ve kullanım
 
-Kullanım hakları incelemesi tamamlanmadı, `rights_status=pending_review`. Kanun metinlerinin kullanım serbestisi
+Kullanım hakları incelemesi tamamlanmadı, `rights_status=pending_review` (v1.1 ek kanunları dahil). Kanun metinlerinin kullanım serbestisi
 danışmanla netleştirilmeli. Kişisel veri beklenmez, mevzuat metnidir.
 
 ## Bilinen problemler
@@ -95,6 +95,15 @@ tarihine bağlı geçiş hükümleri ayrıca yorum gerektirir.
 
 - v0.9 (27.10.2026): Extraction, temizleme, token sayımı, üç chunk denemesi.
 - v1.0-rc1 (31.10.2026): Tek pipeline, tüm kanunlarda kırık kelime onarımı, tam metadata, tek chunk sürümü.
+- v1.1-rc1 (31.12.2026): 741 ek yürürlükteki kanun (mevzuat.gov.tr, 233 MB PDF, `scripts/28`–`31`). Yeni chunk
+  5.107, yeni token 8,10M; train toplamı 9,40M token (v1.0: 1,29M). Validation ve test v1.0 ile birebir aynıdır,
+  yeni kanunlar yalnızca train'e girer. Dışlananlar: v1.0'daki 12 kanun, ret ile ölçülen 6 kanun (6100, 6698,
+  5846, 2918, 634, 5275), yalnızca değişiklik veya uluslararası anlaşma onayı yapan 146 kanun, değişiklik
+  tabloları (666 chunk) ve Türkçe olmayan diye işaretlenen 20 chunk. Değerlendirme setiyle 8 kelimelik çakışma
+  14 soruda var; hepsi referans cevaptaki kalıp ifadelerdir ("bir yıldan beş yıla kadar hapis cezası ile"),
+  hiçbiri soru metni değildir, ret sorularında çakışma yoktur (`eval/leakage_report_v1.1.json`; inceleyen=asistan,
+  karar kullanıcıda). Ret kanunlarına 112 atıf yeni metinlerde geçer; atıf kanun metni değildir, sayılıp
+  raporlandı. Hedef olan 20M token'a ulaşılmadı: PDF başına sabit yük tahminden büyük çıktı (dosya başına ~29 bayt/token).
 
 ## Hazırlayanlar
 

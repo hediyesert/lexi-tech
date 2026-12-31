@@ -65,6 +65,8 @@ final:
   system_prompt: "Sen Türk mevzuatı konusunda stajyer avukatlara, hukuk öğrencilerine ve vatandaşlara Türkçe yardımcı olan bir asistansın."
   # SFT verisi sürümü: "1.0" sunulan model; "1.1" uydurma atıf düzeltmesi adayı (scripts/26), ayrı klasörlere yazar.
   sft_data_version: "1.0"
+  # CPT corpus sürümü: "1.0" sunulan model (~1,6M token); "1.1" ek kanunlarla ~20M token adayı (scripts/28-30), ayrı klasörlere yazar.
+  cpt_data_version: "1.0"
   generation:
     do_sample: false
     max_new_tokens: 512
@@ -91,5 +93,6 @@ final:
     replay_ratio: 0.10
     shuffle_buffer: 10000
   cpt:
-    max_domain_tokens: 20000000
+    # Rehber: toplam en çok 20M token. Genel veri alanın 1/9'u olduğundan alan 18M ile sınırlanır (18M + 2M = 20M).
+    max_domain_tokens: 18000000
     validation_docs: 300

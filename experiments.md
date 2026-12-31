@@ -695,3 +695,28 @@ iyileştirmeler: daha büyük ve kanun kapsamı dengeli CPT, SFT'de dengeli Evet
   hücreleri v1.0'da kaldı. `scripts/27_package_sft_data.py` Drive paketi üretir (`bitirme_sft_paketi_v1.1.zip`,
   0,6 MB); not defteri paketi kendisi açar. Hücreler sözdizimi denetiminden geçti; Colab'da çalıştırılmadı.
 
+## 37. Domain Corpus v1.1 Adayı: Ek Kanunlar (31.12.2026)
+
+- **Amaç:** CPT corpus'unu rehberin üst sınırına (20M token) yaklaştırmak. Kullanıcının kararı: yalnızca mevzuat
+  (mahkeme kararı yok, çünkü ret soruları AYM ve KTK'ya dayanıyor); sunum yapıldığı için v1.1 olarak ayrı klasörde.
+- **Kaynak:** mevzuat.gov.tr `MevzuatDatatable` listesinden 918 yürürlükteki kanun. 12 mevcut, 6 ret kanunu ve
+  146 değişiklik/onay kanunu çıkarıldı, 741 aday kaldı (`reports/sources/legislation_candidates_v1.1.csv`).
+  Kullanıcı izniyle 31.12.2026'da saniyede bir istekle indirildi: 741 dosya, 233 MB, hata 0. SHA-256 envanteri
+  `reports/sources/legislation_inventory_v1.1.csv`. Aynı numara farklı tertiplerde 13 kez tekrar ettiği için
+  dosya ve belge kimliği `tertip_no`.
+- **İşleme (`scripts/29`):** v1.0'ın 03b temizlik ve 05 chunk fonksiyonları aynen kullanıldı. Doğrudan indirilen
+  PDF'lerde tarayıcı sayfa başlığı yok. Boşluk onarım sözlüğü v1.0 kanunları + yeni kanunlardan kuruldu; her belgede
+  boşluk dışı karakterlerin değişmediği doğrulandı. Değişiklik tabloları ve Türkçe olmayan chunk'lar dışlandı.
+  Harf içermeyen chunk'larda langdetect hata verdiği için dil `bilinmiyor` yapılıp dışlanıyor.
+- **Sonuç:** 5.107 yeni chunk, 8,10M yeni token; train 9,40M token. Validation/test v1.0 kopyası (perplexity
+  karşılaştırması bozulmaz). Tahmin (7,7 bayt/token, v1.0 tarayıcı PDF'lerinden) tutmadı; gerçek oran ~29 bayt/token.
+- **Sızıntı (`scripts/30`):** 229 sorudan 14'ünün referans cevabı yeni chunk'larla 8 kelime paylaşıyor; hepsi
+  kalıp ifade (ceza aralıkları, "tarihten itibaren"), soru metninde ve ret sorularında çakışma yok. Değerlendirme
+  (inceleyen=asistan): sızıntı değil. Ret kanunlarına 112 atıf geçiyor, metinleri yok.
+- **Testler:** `tests/test_domain_v1_1.py` (7 kural) dahil 42 test geçti.
+- **Ayar:** `final.cpt.max_domain_tokens` 20M → 18M (genel veri alanın 1/9'u, toplam 20M). v1.0 bundan etkilenmez
+  (1,29M). Yeni `final.cpt_data_version`; not defterleri 02–05 `cpt_v1.1`, `cpt_adapter_v1.1`, `domain_base_v1.1`,
+  `S2_v1.1_*` yazar; SFT çıktıları iki sürüme bağlı ad alır (`sft_adapter_cpt1.1`, `S3_cpt1.1`). Ayar hücresinde
+  SFT v1.1'de `SUF`'un tanımından önce kullanılması hatası da düzeltildi. Colab'da çalıştırılmadı (GPU kotası dolu).
+- **Tahmini eğitim:** 9,40M alan + 1,04M genel ≈ 10,4M token ≈ 640 adım; v1.0 hızıyla (88 adım 31 dk) ~3,8 saat T4.
+
